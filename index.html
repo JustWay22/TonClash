@@ -198,7 +198,7 @@ button:focus-visible{outline-color:var(--blue)}
 <div id="me" class="pn"><div class="mh st"><div class="av" id="mav"></div><div><div class="mn" id="mnk"></div><div class="ms" id="mar"></div></div></div>
 <div class="mg"><div><span>Баланс</span><b class="balv"></b></div><div><span>Игр сыграно</span><b id="mg1"></b></div><div><span>Побед</span><b id="mg2"></b></div><div><span>Поражений</span><b id="mg3"></b></div><div><span>Лучший выигрыш</span><b id="mg4"></b></div><div><span>Итог</span><b id="mg5"></b></div></div>
 <div class="mt st">Последние игры</div><ul id="mhist"></ul><button id="mtop" class="play sm">+1000 звёзд</button><button id="mout" class="play sm out2">Выйти из аккаунта</button></div>
-<nav id="nav" class="nav"><button data-t="arena" class="on"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/></svg><span>Арена</span></button><button data-t="crash"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-9"/><path d="M15 6h6v6"/></svg><span>Краш</span></button><button data-t="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Кабинет</span></button></nav>
+<nav id="nav" class="nav"><button data-t="arena" class="on"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/></svg><span>Арена</span></button><button data-t="crash"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-9"/><path d="M15 6h6v6"/></svg><span>Краш</span></button><button data-t="craft"><svg viewBox="0 0 24 24"><path d="M4 20l9-9"/><path d="M9 4c6-1 11 2 12 8-3-3-8-5-12-8z"/></svg><span>Craft</span></button><button data-t="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Кабинет</span></button></nav>
 <div id="au" class="au"><div class="ac st"><div class="at">TonClash</div>
 <div class="tb" id="at"><button data-m="reg" class="on">Регистрация</button><button data-m="in">Вход</button></div>
 <input id="an" maxlength="12" placeholder="Ник" autocomplete="username"><input id="ap" type="password" placeholder="Пароль" autocomplete="current-password">
@@ -542,30 +542,28 @@ let off=0,tgt=0;
 
 
 head.material.color.set(S.eq>=0?P[S.eq].c:'#8b5a2b');
-function pickType(){const w=P[S.eq].w,tot=w.reduce((a,b)=>a+b,0);let x=Math.random()*tot;for(let i=0;i<w.length;i++){if((x-=w[i])<0)return ORD[i]}return'stone'}
-function hits(t){const h=t==='coal'||T[t].m>1?6:4;return Math.max(1,Math.ceil(h/(1+.7*S.eq)))}
 function pop(t,c){const p=$('pop');p.textContent=t;p.style.color=c;p.classList.remove('go');void p.offsetWidth;p.classList.add('go')}
-function setBlock(t,drop){S.type=t;S.max=S.hp=hits(t);spawn(t==='lava'?'stone':t,drop)}
-function start(){if(S.eq<0||S.state!=='idle'||bet>bal||bet<2)return;bal-=bet;S.bet0=bet;S.stake=bet;S.depth=0;tgt=0;S.state='dig';setBlock('stone',false);save();upd()}
-function hit(){if(S.state!=='dig')return;S.hp--;swing=1;shake=.25;sq=1;burst(0x888888,5,.5);if(S.hp>0)return;
- const t=S.type;burst(t==='lava'?0xff6a00:parseInt(T[t].c.slice(1),16),26,.9);shake=.6;S.depth++;tgt=S.depth;
- if(t==='lava'){$('flash').style.opacity=.85;setTimeout(()=>$('flash').style.opacity=0,500);pop('🔥 ЛАВА! −'+fmt(S.bet0),'#ff453a');rec('C',S.bet0,0,0);S.stake=0;S.state='idle';S.depth=0;tgt=0;setBlock('stone',true);save();upd();return}
- S.stake=Math.round(S.stake*T[t].m*100)/100;pop(T[t].n+'  ×'+T[t].m,T[t].c);setBlock(pickType(),true);ui()}
-function cash(){if(S.state!=='dig'||S.depth<2)return;const w=Math.floor(S.stake);bal+=w;rec('C',S.bet0,w,w/S.bet0);pop('Забрано +'+fmt(w),'#30d158');S.stake=0;S.state='idle';S.depth=0;tgt=0;setBlock('stone',true);save();upd()}
-function eq(i){S.eq=i;pv=i;head.material.color.set(P[i].c);if(S.state==='idle')setBlock('stone',false);ksv();ui()}
-const lava=i=>{const w=P[i].w;return Math.round(w[8]/w.reduce((a,b)=>a+b,0)*100)};
-function buy(){const p=P[pv];if(S.state!=='idle'||S.owned[pv]||bal<p.p)return;bal-=p.p;S.owned[pv]=1;save();eq(pv);upd()}
-function ui(){const idle=S.state==='idle',p=P[pv],own=!!S.owned[pv];
+function setBlock(t,drop){S.type=t;S.max=S.hp=t==='stone'?3:4;spawn(t,drop)}
+function reset(){S.state='idle';S.depth=0;S.stake=0;tgt=0;setBlock('stone',true)}
+async function start(){if(S.state!=='idle'||S.wait||bet>bal||bet<2)return;S.wait=1;const r=await rpc('craft_start',{p_token:TOK,p_bet:bet});S.wait=0;if(!r)return;
+ bal=r.balance;S.bet0=bet;S.stake=bet;S.depth=0;tgt=0;S.state='dig';setBlock('stone',false);save();upd()}
+async function hit(){if(S.state!=='dig'||S.wait)return;S.hp--;swing=1;shake=.25;sq=1;burst(0x888888,5,.5);if(S.hp>0)return;
+ S.wait=1;const r=await rpc('craft_dig',{p_token:TOK});S.wait=0;if(!r){S.hp=1;return}
+ if(r.none){reset();upd();return}
+ if(r.type==='lava'){burst(0xff6a00,26,.9);shake=.6;$('flash').style.opacity=.85;setTimeout(()=>$('flash').style.opacity=0,500);pop('🔥 ЛАВА! −'+fmt(S.bet0),'#ff453a');rec('C',S.bet0,0,0);bal=r.balance;reset();save();upd();return}
+ const t=r.type;burst(parseInt(T[t].c.slice(1),16),26,.9);shake=.6;S.depth=r.depth;tgt=S.depth;S.stake=r.stake;
+ pop(T[t].n+'  ×'+T[t].m,T[t].c);setBlock(r.next,true);ui()}
+async function cash(){if(S.state!=='dig'||S.depth<2||S.wait)return;S.wait=1;const r=await rpc('craft_cash',{p_token:TOK});S.wait=0;if(!r)return;
+ if(r.none){reset();upd();return}
+ bal=r.balance;rec('C',S.bet0,r.payout,r.payout/S.bet0);pop('Забрано +'+fmt(r.payout),'#30d158');reset();save();upd()}
+function ui(){const idle=S.state==='idle';
  $('stake').textContent=idle?'—':fmt(S.stake);$('dep').textContent=S.depth*4+' м';
- $('hint').textContent=!idle?'Бей по блоку. Лава маскируется под камень!':!own?'Купи кирку, чтобы начать копать':bal<2?'Звёзды кончились — пополни в кабинете':'Выбери ставку и нажми «Начать»';
- $('shop').innerHTML=P.map((q,i)=>`<button class="kt ${S.eq===i?'on':''} ${S.owned[i]?'':'lk'} ${pv===i?'pv':''}" data-t="${i}"><i style="background:${q.c}"></i><b>${q.n}</b><span>${S.eq===i?'Надета':S.owned[i]?'Есть':fmt(q.p)}</span></button>`).join('');
- $('info').textContent=p.n+' кирка · руды до ×'+Math.max(...p.w.map((w,k)=>w?T[ORD[k]].m:0));
- $('shop').style.display=$('info').style.display=idle?'':'none';
- $('idle').style.display=idle?'':'none';$('dig').style.display=idle?'none':'flex';$('betui').style.display=own?'':'none';
- const m=$('main');if(own){m.textContent='Начать · '+fmt(bet);m.disabled=bet>bal||bet<2}else{m.textContent='Купить за '+fmt(p.p);m.disabled=bal<p.p}
+ $('hint').textContent=!idle?'Бей по блоку. Лава маскируется под камень!':bal<2?'Звёзды кончились — пополни':'Выбери ставку и нажми «Начать»';
+ $('shop').style.display='none';$('info').textContent='Руда умножает банк · лава сжигает ставку';$('info').style.display=idle?'':'none';
+ $('idle').style.display=idle?'':'none';$('dig').style.display=idle?'none':'flex';$('betui').style.display='';
+ const m=$('main');m.textContent='Начать · '+fmt(bet);m.disabled=bet>bal||bet<2||!!S.wait;
  $('cash').disabled=S.depth<2;$('cash').textContent=S.depth<2?'Забрать · с 2-го блока':'Забрать '+fmt(Math.floor(S.stake))}
-document.getElementById('kr').addEventListener('click',e=>{const b=e.target.closest('.kt');if(!b||S.state!=='idle')return;const i=+b.dataset.t;pv=i;if(S.owned[i])eq(i);else ui()});
-$('main').onclick=()=>S.owned[pv]?start():buy();$('cash').onclick=cash;$('hit').onpointerdown=e=>{e.preventDefault();hit()};$('c').addEventListener('pointerdown',hit);
+$('main').onclick=start;$('cash').onclick=cash;$('hit').onpointerdown=e=>{e.preventDefault();hit()};$('c').addEventListener('pointerdown',hit);
 addEventListener('keydown',e=>{if(e.code==='Space'&&tab==='craft'&&e.target.tagName!=='INPUT'){e.preventDefault();hit()}});
 betUI($('betui'));window.kui=ui;window.kResize=resize;setBlock('stone',false);ui();
 })();
