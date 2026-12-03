@@ -3,6 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>TonClash</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://unpkg.com/@tonconnect/ui@2.0.9/dist/tonconnect-ui.min.js"></script>
 
 <style>
 :root{color-scheme:dark;--gold:#ffc83d;--gold2:#ff9500;--good:#38d96b;--bad:#ff4d5e;--navy:#141c3d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -184,6 +185,10 @@ button:focus-visible{outline-color:var(--blue)}
 #me .play,#cr .play,#sh .play,#au .play{background:linear-gradient(#2f8cff,#0a66e8)}
 #me .play.out2{background:rgba(255,255,255,.1);box-shadow:none;border:1px solid var(--gb)}
 #me .av{overflow:hidden;box-shadow:0 0 0 2px rgba(255,255,255,.18)}#me .av img{width:100%;height:100%;object-fit:cover;display:block}
+#sh .shc{max-height:calc(100% - 32px);overflow-y:auto}
+.cust{display:flex;gap:8px;margin-top:2px}.cust input{flex:1;min-width:0;box-sizing:border-box;padding:12px 14px;border-radius:18px;border:1px solid var(--gb);background:rgba(255,255,255,.08);color:#fff;font:inherit;font-weight:500;outline:none}.cust input:focus{border-color:var(--blue)}.cust .pkg{flex:0 0 auto;padding:12px 16px;background:linear-gradient(#2f8cff,#0a66e8);border:0}
+.nft{border:1px solid var(--gb);background:rgba(255,255,255,.05);border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:8px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}.nft p{margin:0;font-size:13px;line-height:1.4;color:rgba(255,255,255,.7)}.nft a{color:#64d2ff;text-decoration:none}
+.sup{width:100%;box-sizing:border-box}
 </style><meta property="og:image" content="https://bolt.new/static/og_default.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://bolt.new/static/og_default.png"></head><body>
 <canvas id="c"></canvas><div class="dm" id="dm"></div><div class="flash" id="fl"></div>
 <div class="ui">
@@ -212,7 +217,7 @@ button:focus-visible{outline-color:var(--blue)}
 <div class="cg"><canvas id="cc"></canvas><img id="rk" class="rk" alt=""><img id="ex" class="ex" alt=""><div id="cm" class="cmu st">x1.00</div></div><div id="ch2" class="hs"></div><div id="cs" class="cst st">Поставь и жми СТАРТ — забери до взрыва</div><div id="cb"></div><button id="cgo" class="play">СТАРТ</button></div>
 <div id="me" class="pn"><div class="mh st"><div class="av" id="mav"></div><div><div class="mn" id="mnk"></div><div class="ms" id="mar"></div></div></div>
 <div class="mg"><div><span>Баланс</span><b class="balv"></b></div><div><span>Игр сыграно</span><b id="mg1"></b></div><div><span>Побед</span><b id="mg2"></b></div><div><span>Поражений</span><b id="mg3"></b></div><div><span>Лучший выигрыш</span><b id="mg4"></b></div><div><span>Итог</span><b id="mg5"></b></div></div>
-<div class="mt st">Последние игры</div><ul id="mhist"></ul><button id="madm" class="play sm" style="display:none">Админка</button><button id="mtop" class="play sm">+1000 звёзд</button><button id="mout" class="play sm out2">Выйти из аккаунта</button></div>
+<div class="mt st">Последние игры</div><ul id="mhist"></ul><button id="madm" class="play sm" style="display:none">Админка</button><button id="msup" class="play sm out2" data-tg="https://t.me/curwad">💬 Поддержка</button><button id="mtop" class="play sm">+1000 звёзд</button><button id="mout" class="play sm out2">Выйти из аккаунта</button></div>
 <nav id="nav" class="nav"><button data-t="arena" class="on"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/></svg><span>Арена</span></button><button data-t="crash"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-9"/><path d="M15 6h6v6"/></svg><span>Краш</span></button><button data-t="craft"><svg viewBox="0 0 24 24"><path d="M4 20l9-9"/><path d="M9 4c6-1 11 2 12 8-3-3-8-5-12-8z"/></svg><span>Craft</span></button><button data-t="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Кабинет</span></button></nav>
 <div id="au" class="au"><div class="ac st"><div class="at">TonClash</div>
 <div class="tb" id="at"><button data-m="reg" class="on">Регистрация</button><button data-m="in">Вход</button></div>
@@ -227,7 +232,7 @@ button:focus-visible{outline-color:var(--blue)}
   <div class="sht">Пополнить ⭐</div>
   <div id="pkgs"></div>
   <div id="sherr" class="sherr"></div>
-  <p class="note">Оплата через Telegram Stars</p>
+  <div class="nft"><b>💎 Пополнение TON</b><div class="cust"><input id="tamt" type="number" inputmode="decimal" step="0.1" min="0.5" placeholder="Сумма в TON"><button class="pkg" id="tbtn"><b>Оплатить</b></button></div><p id="test">Зачисление по рыночному курсу TON, автоматически</p><button class="pkg sup" id="tchk"><b>Проверить платёж</b></button></div><div class="nft"><b>🎁 Пополнение NFT</b><p>Отправьте NFT на <a href="#" data-tg="https://t.me/curwad">@curwad</a> и напишите туда же свой ник. Баланс зачисляется вручную на сумму, равную рыночной цене именно этой модели.</p><button class="pkg" data-tg="https://t.me/curwad"><b>Отправить NFT</b><span>@curwad</span></button></div><button class="pkg sup" data-tg="https://t.me/curwad"><b>💬 Поддержка</b><span>@curwad</span></button><p class="note">Оплата через Telegram Stars</p>
 </div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -657,13 +662,29 @@ function go(t){tab=t;document.querySelectorAll('#nav button').forEach(b=>b.class
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.t));addEventListener('resize',()=>{if(tab==='crash')crDraw()});
 $('#mtop').textContent='Купить звёзды';$('#mtop').onclick=()=>openShop();$('#mout').style.display='none';
 
+/* ---------- TON (TonConnect) ---------- */
+(()=>{const FN=SB_URL+'/functions/v1/ton-pay',W='UQAVxMR3ycUvfkmAC8x5elwY9X-jX77sOp2wEVobK1uhvdR4',el=id=>document.getElementById(id);let rate=0,iv=0;
+const call=async b=>(await fetch(FN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)})).json();
+let tc=null;try{tc=new TON_CONNECT_UI.TonConnectUI({manifestUrl:'https://tonclash-blue.vercel.app/tonconnect-manifest.json',actionsConfiguration:{twaReturnUrl:'https://t.me/TonClashRobot'}})}catch(e){}
+const est=()=>{const v=+el('tamt').value;el('test').textContent=rate&&v>0?'≈ '+Math.floor(v*rate).toLocaleString('ru-RU')+' ⭐ по курсу сейчас (1 TON ≈ '+Math.floor(rate)+' ⭐)':'Зачисление по рыночному курсу TON, автоматически'};
+call({a:'rate'}).then(r=>{if(r&&r.rate){rate=r.rate;est()}}).catch(()=>{});el('tamt').oninput=est;
+const boc=t=>{const tb=new TextEncoder().encode(t),d=[0,0,0,0,...tb],c=[0,d.length*2,...d];return btoa(String.fromCharCode(0xb5,0xee,0x9c,0x72,1,1,1,1,0,c.length,0,...c))};
+const chk=async(quiet)=>{const err=el('sherr');try{const r=await call({a:'check',token:TOK});if(r.credited>0){clearInterval(iv);bal=r.balance;save();upd();err.style.color='var(--good)';err.textContent='Зачислено +'+r.credited+' ⭐';say('Пополнение зачислено!','w');return true}if(!quiet){err.style.color='';err.textContent='Платёж пока не найден — подождите минуту'}}catch(e){if(!quiet)err.textContent='Нет связи с сервером'}return false};
+el('tchk').onclick=()=>{if(TOK)chk(false)};
+el('tbtn').onclick=async()=>{const v=+el('tamt').value,err=el('sherr');err.style.color='';
+ if(!(v>=.5&&v<=1000))return err.textContent='Сумма от 0.5 до 1000 TON';if(!tc)return err.textContent='TonConnect не загрузился';if(!TOK)return err.textContent='Войдите заново';
+ if(!tc.wallet){tc.openModal();err.textContent='Подключите кошелёк и нажмите ещё раз';return}
+ try{await tc.sendTransaction({validUntil:Math.floor(Date.now()/1000)+600,messages:[{address:W,amount:String(Math.round(v*1e9)),payload:boc(U.toLowerCase())}]});
+  err.textContent='Ждём подтверждения в сети…';let n=0;clearInterval(iv);iv=setInterval(async()=>{n++;if(await chk(true)||n>40){clearInterval(iv);if(n>40)err.textContent='Платёж ещё не найден. Нажмите «Проверить платёж» или напишите в поддержку'}},4000)}
+ catch(e){err.textContent='Платёж отменён'}}})();
 /* ---------- Магазин звёзд (Telegram Stars) ---------- */
+document.addEventListener('click',e=>{const a=e.target.closest('[data-tg]');if(!a)return;e.preventDefault();const u=a.dataset.tg,t=window.Telegram&&Telegram.WebApp;if(t&&t.openTelegramLink)t.openTelegramLink(u);else window.open(u,'_blank')});
 const PACKS=[[100,100],[500,550],[1000,1200]];
 function openShop(){if(!U)return say('Войдите,<span class="sub">чтобы пополнять баланс</span>','');$('#sherr').textContent='';$('#sh').classList.remove('hide');upd()}
 (()=>{const box=$('#pkgs'),err=$('#sherr'),btns=()=>box.querySelectorAll('.pkg');
- box.innerHTML=PACKS.map(([p,c])=>`<button class="pkg" data-s="${p}"><b>+${c} ⭐</b><span>${p} Stars</span></button>`).join('');
+ box.innerHTML=PACKS.map(([p,c])=>`<button class="pkg" data-s="${p}"><b>+${c} ⭐</b><span>${p} Stars</span></button>`).join('')+'<div class="cust"><input id="csum" type="number" inputmode="numeric" min="15" max="10000" placeholder="Своя сумма, от 15 ⭐"><button class="pkg" id="cbtn" data-s="0"><b>Оплатить</b></button></div>';
  $('#shx').onclick=()=>$('#sh').classList.add('hide');
- box.onclick=async e=>{const b=e.target.closest('.pkg');if(!b)return;btns().forEach(x=>x.disabled=true);err.textContent='';
+ box.onclick=async e=>{const b=e.target.closest('.pkg');if(!b)return;if(b.id==='cbtn'){const v=Math.floor(+document.getElementById('csum').value);if(!(v>=15&&v<=10000)){err.style.color='';err.textContent='Сумма от 15 до 10 000 ⭐';return}b.dataset.s=v}btns().forEach(x=>x.disabled=true);err.textContent='';
   try{const r=await fetch(FN_URL+'/create-invoice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:TOK,stars:+b.dataset.s})});
    const j=await r.json().catch(()=>null);
    if(!r.ok||!j||!j.invoice_link){err.textContent=(j&&j.error==='bad credentials')?'Ошибка входа — войдите заново':'Не удалось создать счёт';btns().forEach(x=>x.disabled=false);return}
