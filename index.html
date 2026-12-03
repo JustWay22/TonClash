@@ -169,6 +169,9 @@ button:focus-visible{outline-color:var(--blue)}
 #kinfo{text-align:center;font-size:13px;color:rgba(255,255,255,.75);font-weight:500}
 #kbetui .chips{display:none}#kbetui .bs{margin-bottom:0}#kbetui .bh{margin-bottom:6px}
 #kmain{width:100%;padding:17px;font-size:19px;margin-top:10px}#khit{flex:1.4}
+.ar2{display:flex;gap:8px;align-items:center;background:rgba(255,255,255,.08);border-radius:14px;padding:8px 10px;margin-bottom:6px}.ar2>div{flex:1;min-width:0}.ar2 b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ar2 small{display:block;color:rgba(255,255,255,.6);font-weight:500;font-size:12px}
+.ar2 input,#admq{box-sizing:border-box;padding:9px 10px;border-radius:12px;border:1px solid var(--gb);background:rgba(255,255,255,.1);color:#fff;font:inherit;outline:none}.ar2 input{width:104px}#admq{width:100%}
+.ar2 button{padding:9px 12px;border:0;border-radius:12px;background:var(--blue);color:#fff;font:inherit;cursor:pointer}
 </style><meta property="og:image" content="https://bolt.new/static/og_default.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://bolt.new/static/og_default.png"></head><body>
 <canvas id="c"></canvas><div class="dm" id="dm"></div><div class="flash" id="fl"></div>
 <div class="ui">
@@ -197,13 +200,16 @@ button:focus-visible{outline-color:var(--blue)}
 <div class="cg"><canvas id="cc"></canvas><img id="rk" class="rk" alt=""><img id="ex" class="ex" alt=""><div id="cm" class="cmu st">x1.00</div></div><div id="ch2" class="hs"></div><div id="cs" class="cst st">Поставь и жми СТАРТ — забери до взрыва</div><div id="cb"></div><button id="cgo" class="play">СТАРТ</button></div>
 <div id="me" class="pn"><div class="mh st"><div class="av" id="mav"></div><div><div class="mn" id="mnk"></div><div class="ms" id="mar"></div></div></div>
 <div class="mg"><div><span>Баланс</span><b class="balv"></b></div><div><span>Игр сыграно</span><b id="mg1"></b></div><div><span>Побед</span><b id="mg2"></b></div><div><span>Поражений</span><b id="mg3"></b></div><div><span>Лучший выигрыш</span><b id="mg4"></b></div><div><span>Итог</span><b id="mg5"></b></div></div>
-<div class="mt st">Последние игры</div><ul id="mhist"></ul><button id="mtop" class="play sm">+1000 звёзд</button><button id="mout" class="play sm out2">Выйти из аккаунта</button></div>
+<div class="mt st">Последние игры</div><ul id="mhist"></ul><button id="madm" class="play sm" style="display:none">Админка</button><button id="mtop" class="play sm">+1000 звёзд</button><button id="mout" class="play sm out2">Выйти из аккаунта</button></div>
 <nav id="nav" class="nav"><button data-t="arena" class="on"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/></svg><span>Арена</span></button><button data-t="crash"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-9"/><path d="M15 6h6v6"/></svg><span>Краш</span></button><button data-t="craft"><svg viewBox="0 0 24 24"><path d="M4 20l9-9"/><path d="M9 4c6-1 11 2 12 8-3-3-8-5-12-8z"/></svg><span>Craft</span></button><button data-t="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Кабинет</span></button></nav>
 <div id="au" class="au"><div class="ac st"><div class="at">TonClash</div>
 <div class="tb" id="at"><button data-m="reg" class="on">Регистрация</button><button data-m="in">Вход</button></div>
 <input id="an" maxlength="12" placeholder="Ник" autocomplete="username"><input id="ap" type="password" placeholder="Пароль" autocomplete="current-password">
 <div id="ae" class="ae"></div><button id="ag" class="play">СОЗДАТЬ АККАУНТ</button>
 <p class="note">Ник появится на билбордах арены</p></div></div>
+<div id="adm" style="display:none;position:fixed;inset:0;z-index:40;flex-direction:column;gap:10px;padding:max(14px,env(safe-area-inset-top,0px)) 14px 14px;background:#0b1030;overflow:auto;box-sizing:border-box">
+<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:22px">Админка</b><button id="admx" class="shx" style="position:static">✕</button></div>
+<div id="admt" class="note"></div><input id="admq" placeholder="Поиск по нику или ID"><div id="admls"></div></div>
 <div id="sh" class="sh hide"><div class="shc st">
   <button id="shx" class="shx" aria-label="Закрыть">✕</button>
   <div class="sht">Пополнить ⭐</div>
@@ -221,7 +227,9 @@ const KF=.45;
 let U='';try{U=localStorage.getItem('sr_user')||''}catch(e){}
 const SB_URL='https://vaqtwabuvhinwtnjxqqh.supabase.co',SB_KEY='sb_publishable_2giQ8ucFni4XzNU0V9YhmQ_QW1WG7Rt',FN_URL=SB_URL+'/functions/v1/stars-pay';
 let TOK='',RES=null,busy=0,pollT=0;
-async function rpc(f,a){try{const r=await fetch(SB_URL+'/rest/v1/rpc/'+f,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(a)});if(!r.ok)throw 0;return await r.json()}catch(e){say('Ошибка связи<span class="sub">Попробуйте ещё раз</span>','l');return null}}
+function toast(m,ok){let t=document.getElementById('tst');if(!t){t=document.createElement('div');t.id='tst';t.style.cssText='position:fixed;left:50%;top:max(14px,env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:99;max-width:90%;padding:10px 16px;border-radius:16px;color:#fff;font:600 14px -apple-system,system-ui,sans-serif;text-align:center;pointer-events:none';document.body.appendChild(t)}t.style.background=ok?'rgba(48,209,88,.95)':'rgba(255,69,58,.94)';t.textContent=m;t.style.display='block';clearTimeout(t.h);t.h=setTimeout(()=>{t.style.display='none'},3500)}
+async function rpc(f,a){try{const r=await fetch(SB_URL+'/rest/v1/rpc/'+f,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(a)});const j=await r.json().catch(()=>null);
+ if(!r.ok){const m=(j&&j.message)||'';throw new Error(/could not find|does not exist/i.test(m)?'Сервер не обновлён: выполните SQL':m==='funds'?'Недостаточно ⭐':m==='forbidden'?'Нет доступа':'Ошибка связи')}return j}catch(e){toast(e.message&&e.message!=='Failed to fetch'?e.message:'Ошибка связи');return null}}
 let cs='idle',tab='arena',bal=10,bet=2,diff='med',state='idle',mult=1,cur=[];
 let PH='';try{PH=localStorage.getItem('sr_ph_'+U)||''}catch(e){}
 try{const v=localStorage.getItem('sr_bal_'+U);if(v!==null)bal=+v||0}catch(e){}
@@ -634,8 +642,16 @@ function openShop(){if(!U)return say('Войдите,<span class="sub">чтоб�
   if(!r.token)throw 0;TOK=r.token;bal=r.balance;games=r.games;
   try{localStorage.setItem('sr_games_'+r.nickname,games)}catch(e){}
   if(U!==r.nickname){try{localStorage.setItem('sr_user',r.nickname)}catch(e){}location.reload();return}
-  applyArena(arenaOf(games));$('#au').classList.add('hide');upd()}
+  applyArena(arenaOf(games));$('#au').classList.add('hide');upd();rpc('is_admin',{p_token:TOK}).then(v=>{if(v===true)document.getElementById('madm').style.display=''})}
  catch(e){box.innerHTML='<div class="at">Ошибка входа</div><p class="note">Закройте и откройте игру заново</p>'}})();
+(()=>{const box=document.getElementById('adm'),ls=document.getElementById('admls'),q=document.getElementById('admq'),tt=document.getElementById('admt');let rows=[];
+ const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const draw=()=>{const f=q.value.trim().toLowerCase();ls.innerHTML=rows.filter(r=>!f||(r.n+' '+r.t).toLowerCase().includes(f)).map(r=>'<div class="ar2" data-k="'+esc(r.k)+'"><div><b>'+esc(r.n)+'</b><small>ID '+esc(r.t)+' · игр '+r.g+'</small></div><input type="number" min="0" value="'+r.b+'"><button>OK</button></div>').join('')||'<p class="note">Пусто</p>';
+  tt.textContent='Игроков: '+rows.length+' · всего ⭐ '+rows.reduce((a,r)=>a+r.b,0).toLocaleString('ru-RU')};
+ document.getElementById('madm').onclick=async()=>{box.style.display='flex';const r=await rpc('admin_list',{p_token:TOK});if(r){rows=r;draw()}};
+ document.getElementById('admx').onclick=()=>{box.style.display='none'};q.oninput=draw;
+ ls.onclick=async e=>{const bt=e.target.closest('button');if(!bt)return;const row=bt.parentNode,k=row.dataset.k,v=Math.floor(+row.querySelector('input').value);if(!(v>=0))return toast('Неверное число');
+  const r=await rpc('admin_set_balance',{p_token:TOK,p_key:k,p_balance:v});if(!r)return;const x=rows.find(z=>z.k===k);if(x)x.b=r.balance;if(k==='tg8124380580'){bal=r.balance;upd()}toast('Сохранено',1);draw()}})();
 upd();say('Готов к бою?<span class="sub">Выбери сложность и ставку</span>','');
 </script>
 </body></html>
