@@ -189,8 +189,17 @@ button:focus-visible{outline-color:var(--blue)}
 .cust{display:flex;gap:8px;margin-top:2px}.cust input{flex:1;min-width:0;box-sizing:border-box;padding:12px 14px;border-radius:18px;border:1px solid var(--gb);background:rgba(255,255,255,.08);color:#fff;font:inherit;font-weight:500;outline:none}.cust input:focus{border-color:var(--blue)}.cust .pkg{flex:0 0 auto;padding:12px 16px;background:linear-gradient(#2f8cff,#0a66e8);border:0}
 .nft{border:1px solid var(--gb);background:rgba(255,255,255,.05);border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:8px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}.nft p{margin:0;font-size:13px;line-height:1.4;color:rgba(255,255,255,.7)}.nft a{color:#64d2ff;text-decoration:none}
 .sup{width:100%;box-sizing:border-box}
+#vg{position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(120% 90% at 50% 45%,transparent 55%,rgba(2,4,14,.55)),linear-gradient(180deg,rgba(255,200,120,.06),transparent 30%)}
+.setup{background:linear-gradient(rgba(255,255,255,.07),rgba(255,255,255,.02));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.14);border-radius:26px;box-shadow:0 14px 40px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.18)}
+#play{position:relative;overflow:hidden;animation:plg 2.2s ease-in-out infinite}
+#play:disabled{animation:none}
+#play::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:shn 3s ease-in-out infinite}
+@keyframes plg{0%,100%{box-shadow:0 4px 0 #0a0f26,0 0 14px rgba(255,170,40,.35)}50%{box-shadow:0 4px 0 #0a0f26,0 0 30px rgba(255,170,40,.75)}}
+@keyframes shn{0%,55%{left:-60%}100%{left:130%}}
+.tabs button.on{box-shadow:0 1px 0 #0a0f26,0 0 16px rgba(255,170,40,.5)}
+.card:not(.flip):hover .in{filter:drop-shadow(0 0 14px rgba(255,215,94,.7))}
 </style><meta property="og:image" content="https://bolt.new/static/og_default.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://bolt.new/static/og_default.png"></head><body>
-<canvas id="c"></canvas><div class="dm" id="dm"></div><div class="flash" id="fl"></div>
+<canvas id="c"></canvas><div id="vg"></div><div class="dm" id="dm"></div><div class="flash" id="fl"></div>
 <div class="ui">
   <div class="top">
     <div class="pill st"><span>⭐</span><span id="bal">0</span><button id="add" aria-label="Пополнить звёзды">+</button></div>
@@ -213,7 +222,7 @@ button:focus-visible{outline-color:var(--blue)}
 <div id="khud"><div class="kst"><small>Баланс</small><b>⭐ <span class="balv"></span></b></div><div class="kst" id="kbank"><small>В банке</small><b id="kstake">—</b></div><div class="kst"><small>Глубина</small><b id="kdep">0 м</b></div></div>
 <div id="khint"></div><div id="kpop"></div><div id="kflash"></div>
 <div id="kui"><div id="kshop"></div><div id="kinfo"></div><div id="kidle"><div id="kbetui"></div><button class="play" id="kmain">Начать</button></div><div id="kdig" style="display:none"><button class="play" id="khit">⛏ Копать</button><button class="play" id="kcash">Забрать</button></div></div></div>
-<div id="cr" class="pn"><div class="ch st"><span class="ct">КРАШ</span><div class="pill st"><span>⭐</span><span class="balv"></span></div></div>
+<div id="cr" class="pn"><iframe id="drf" src="dr04.html" title="ДР04" style="position:absolute;inset:0;width:100%;height:100%;border:0;z-index:5;background:#0D0F1A"></iframe><div class="ch st"><span class="ct">КРАШ</span><div class="pill st"><span>⭐</span><span class="balv"></span></div></div>
 <div class="cg"><canvas id="cc"></canvas><img id="rk" class="rk" alt=""><img id="ex" class="ex" alt=""><div id="cm" class="cmu st">x1.00</div></div><div id="ch2" class="hs"></div><div id="cs" class="cst st">Поставь и жми СТАРТ — забери до взрыва</div><div id="cb"></div><button id="cgo" class="play">СТАРТ</button></div>
 <div id="me" class="pn"><div class="mh st"><div class="av" id="mav"></div><div><div class="mn" id="mnk"></div><div class="ms" id="mar"></div></div></div>
 <div class="mg"><div><span>Баланс</span><b class="balv"></b></div><div><span>Игр сыграно</span><b id="mg1"></b></div><div><span>Побед</span><b id="mg2"></b></div><div><span>Поражений</span><b id="mg3"></b></div><div><span>Лучший выигрыш</span><b id="mg4"></b></div><div><span>Итог</span><b id="mg5"></b></div></div>
@@ -232,7 +241,7 @@ button:focus-visible{outline-color:var(--blue)}
   <div class="sht">Пополнить ⭐</div>
   <div id="pkgs"></div>
   <div id="sherr" class="sherr"></div>
-  <div class="nft"><b>💎 Пополнение TON</b><div class="cust"><input id="tamt" type="number" inputmode="decimal" step="0.1" min="0.5" placeholder="Сумма в TON"><button class="pkg" id="tbtn"><b>Оплатить</b></button></div><p id="test">Зачисление по рыночному курсу TON, автоматически</p><button class="pkg sup" id="tchk"><b>Проверить платёж</b></button></div><div class="nft"><b>🎁 Пополнение NFT</b><p>Отправьте NFT на <a href="#" data-tg="https://t.me/curwad">@curwad</a> и напишите туда же свой ник. Баланс зачисляется вручную на сумму, равную рыночной цене именно этой модели.</p><button class="pkg" data-tg="https://t.me/curwad"><b>Отправить NFT</b><span>@curwad</span></button></div><button class="pkg sup" data-tg="https://t.me/curwad"><b>💬 Поддержка</b><span>@curwad</span></button><p class="note">Оплата через Telegram Stars</p>
+  <div class="nft"><b>💎 Пополнение TON</b><div class="cust"><input id="tamt" type="number" inputmode="decimal" step="0.01" min="0.01" placeholder="Сумма в TON, от 0.01"><button class="pkg" id="tbtn"><b>Оплатить</b></button></div><p id="test">Зачисление по рыночному курсу TON, автоматически</p><button class="pkg sup" id="tchk"><b>Проверить платёж</b></button></div><div class="nft"><b>🎁 Пополнение NFT</b><p>Отправьте NFT на <a href="#" data-tg="https://t.me/curwad">@curwad</a> и напишите туда же свой ник. Баланс зачисляется вручную на сумму, равную рыночной цене именно этой модели.</p><button class="pkg" data-tg="https://t.me/curwad"><b>Отправить NFT</b><span>@curwad</span></button></div><button class="pkg sup" data-tg="https://t.me/curwad"><b>💬 Поддержка</b><span>@curwad</span></button><p class="note">Оплата через Telegram Stars</p>
 </div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -423,6 +432,10 @@ function progress(b){const o=arenaOf(games);games++;try{localStorage.setItem('sr
  if(n>o){const bonus=0;setTimeout(()=>{applyArena(n);cheer=6;burst(0,4,0,0xffd23d,90,12);$('#lvn').textContent='АРЕНА '+n;$('#lvm').textContent=aName(n);$('#lvb').textContent='';$('#lv').classList.remove('hide')},1200)}}
 $('#lvok').onclick=()=>{$('#lv').classList.add('hide');upd()};
 applyArena(arenaOf(games));
+const NM_=70,mg=new THREE.BufferGeometry(),mp=new Float32Array(NM_*3),mv=[];for(let i=0;i<NM_;i++){mp[i*3]=rnd(-12,12);mp[i*3+1]=rnd(0,12);mp[i*3+2]=rnd(-12,6);mv.push(rnd(.15,.5))}
+mg.setAttribute('position',new THREE.BufferAttribute(mp,3));
+const motes=new THREE.Points(mg,new THREE.PointsMaterial({color:0xffd9a0,size:.16,transparent:true,opacity:.55,depthWrite:false,blending:THREE.AdditiveBlending}));S.add(motes);
+function tickMotes(dt,t){const a=mg.attributes.position.array;for(let i=0;i<NM_;i++){a[i*3+1]+=mv[i]*dt;a[i*3]+=Math.sin(t*.6+i)*dt*.25;if(a[i*3+1]>12){a[i*3+1]=0;a[i*3]=rnd(-12,12)}}mg.attributes.position.needsUpdate=true;motes.material.opacity=.4+Math.sin(t*.8)*.12}
 const clock=new THREE.Clock();
 function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;pt+=dt;
   const sx=shake>0?rnd(-1,1)*shake:0;shake=Math.max(0,shake-dt*1.4);
@@ -443,7 +456,7 @@ function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.
   for(let i=parts.length-1;i>=0;i--){const m=parts[i];m.life-=dt*(m.ring?1.6:1.1);
     if(m.ring)m.scale.addScalar(dt*9);else{m.v.y-=15*dt;m.position.addScaledVector(m.v,dt);m.rotation.x+=dt*6;if(m.position.y<.1){m.position.y=.1;m.v.y*=-.35}}
     m.material.opacity=Math.max(m.life,0);if(m.life<=0){S.remove(m);parts.splice(i,1)}}
-  R.render(S,cam)}loop();
+  tickMotes(dt,t);R.render(S,cam)}loop();
 
 /* ---------- UI / game ---------- */
 const bn=$('#bn');
@@ -452,7 +465,7 @@ function upd(){ab();$('#dm').style.opacity=state==='idle'?1:0;$('#bal').textCont
   $('#i1').innerHTML='Спасительных карт: <b>'+d.n+' из 4</b>';$('#i2').innerHTML='Множитель: <b>x'+(d.r[0]*mf()).toFixed(1)+'–'+(d.r[1]*mf()).toFixed(1)+'</b>';
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.d===diff));
 
-  $('#play').disabled=bal<bet||state!=='idle';document.querySelectorAll('.balv').forEach(e=>e.textContent=bal.toLocaleString('ru-RU'));betSync();crBtn();if(tab==='me')renderMe();if(window.kui)kui()}
+  $('#play').disabled=bal<bet||state!=='idle';document.querySelectorAll('.balv').forEach(e=>e.textContent=bal.toLocaleString('ru-RU'));betSync();crBtn();if(tab==='me')renderMe();if(window.kui)kui();try{const w=document.getElementById('drf').contentWindow;if(w&&w.onBal)w.onBal(bal)}catch(e){}}
 const clampB=v=>Math.max(2,Math.min(500,Math.floor(+v)||2)),BU=[];
 function betUI(el){el.innerHTML='<div class="bh">Ставка · от 2 до 500 ⭐</div><div class="bs"><button data-k="-">−</button><input type="number" inputmode="numeric" min="2" max="500" step="1"><button data-k="+">+</button></div><div class="chips"></div>';
  const inp=el.querySelector('input'),ch=el.querySelector('.chips');
@@ -583,7 +596,7 @@ async function cash(){if(S.state!=='dig'||S.depth<2||S.wait)return;S.wait=1;cons
  bal=r.balance;rec('C',S.bet0,r.payout,r.payout/S.bet0);pop('Забрано +'+fmt(r.payout),'#30d158');reset();save();upd()}
 function ui(){const idle=S.state==='idle';
  $('stake').textContent=idle?'—':fmt(S.stake);$('dep').textContent=S.depth*4+' м';
- $('hint').textContent=!idle?'Бей по блоку. Лава маскируется под камень!':bal<2?'Звёзды кончились — пополни':'Выбери ставку и нажми «Начать»';
+ $('hint').textContent=!idle?'Бей по блоку. Лава прячется под камнем и рудой!':bal<2?'Звёзды кончились — пополни':'Выбери ставку и нажми «Начать»';
  $('shop').style.display='none';$('info').textContent='Руда умножает банк · лава сжигает ставку';$('info').style.display=idle?'':'none';
  $('idle').style.display=idle?'':'none';$('dig').style.display=idle?'none':'flex';$('betui').style.display='';
  const m=$('main');m.textContent='Начать · '+fmt(bet);m.disabled=bet>bal||bet<2||!!S.wait;
@@ -633,7 +646,7 @@ function crDraw(){const dpr=Math.min(devicePixelRatio||1,2),W=cv.clientWidth,H=c
   cx.fillStyle='#ff453a';cx.beginPath();cx.moveTo(0,-28);cx.quadraticCurveTo(7,-21,8,-15);cx.lineTo(-8,-15);cx.quadraticCurveTo(-7,-21,0,-28);cx.fill();
   let wg=cx.createRadialGradient(-1.5,-7,.5,0,-5,6);wg.addColorStop(0,'#bfe8ff');wg.addColorStop(1,'#0a6cff');cx.fillStyle=wg;cx.strokeStyle='#2a2f3d';cx.lineWidth=1.6;cx.beginPath();cx.arc(0,-5,4.6,0,7);cx.fill();cx.stroke();
   cx.fillStyle='#4a4f5e';cx.fillRect(-5,10,10,3);cx.restore()}}
-(function lp(){requestAnimationFrame(lp);if(tab==='crash'&&cs!=='run')crDraw()})();
+
 function crBtn(){const b=$('#cgo');if(cs==='idle'){b.textContent='СТАРТ · '+bet+' ⭐';b.disabled=bal<bet}else if(cs==='run'){b.disabled=!!cwon;b.textContent=cwon?'ЗАБРАЛ ✓':'ЗАБРАТЬ +'+Math.floor(cb0*cm)+' ⭐'}else{b.disabled=true;b.textContent='ВЗРЫВ'}}
 function crH(){$('#ch2').innerHTML=chist.map(v=>'<i class="'+(v>=10?'hg':v>=2?'hw':'hl')+'">x'+v.toFixed(2)+'</i>').join('')}
 function crEnd(){clearInterval(pollT);cs='crash';$('#cm').textContent='x'+cpt.toFixed(2);$('#cm').className='cmu st bad';crBoom();crDraw();{const e=$('#ex');e.style.display='none';void e.offsetWidth;e.style.display='block'}
@@ -672,11 +685,23 @@ const boc=t=>{const tb=new TextEncoder().encode(t),d=[0,0,0,0,...tb],c=[0,d.leng
 const chk=async(quiet)=>{const err=el('sherr');try{const r=await call({a:'check',token:TOK});if(r.credited>0){clearInterval(iv);bal=r.balance;save();upd();err.style.color='var(--good)';err.textContent='Зачислено +'+r.credited+' ⭐';say('Пополнение зачислено!','w');return true}if(!quiet){err.style.color='';err.textContent='Платёж пока не найден — подождите минуту'}}catch(e){if(!quiet)err.textContent='Нет связи с сервером'}return false};
 el('tchk').onclick=()=>{if(TOK)chk(false)};
 el('tbtn').onclick=async()=>{const v=+el('tamt').value,err=el('sherr');err.style.color='';
- if(!(v>=.5&&v<=1000))return err.textContent='Сумма от 0.5 до 1000 TON';if(!tc)return err.textContent='TonConnect не загрузился';if(!TOK)return err.textContent='Войдите заново';
+ if(!(v>=.01&&v<=1000))return err.textContent='Сумма от 0.01 до 1000 TON';if(rate&&Math.floor(v*rate)<1)return err.textContent='Слишком мало: нужно хотя бы на 1 ⭐ (от '+(1/rate).toFixed(3)+' TON)';if(!tc)return err.textContent='TonConnect не загрузился';if(!TOK)return err.textContent='Войдите заново';
  if(!tc.wallet){tc.openModal();err.textContent='Подключите кошелёк и нажмите ещё раз';return}
  try{await tc.sendTransaction({validUntil:Math.floor(Date.now()/1000)+600,messages:[{address:W,amount:String(Math.round(v*1e9)),payload:boc(U.toLowerCase())}]});
   err.textContent='Ждём подтверждения в сети…';let n=0;clearInterval(iv);iv=setInterval(async()=>{n++;if(await chk(true)||n>40){clearInterval(iv);if(n>40)err.textContent='Платёж ещё не найден. Нажмите «Проверить платёж» или напишите в поддержку'}},4000)}
  catch(e){err.textContent='Платёж отменён'}}})();
+/* ---------- ДР04: связь игры (iframe) с сервером ---------- */
+let drBet=0;
+window.drApi=async(a,b)=>{
+ if(a==='bal')return bal;
+ if(a==='shop'){openShop();return 1}
+ if(!TOK){say('Войдите,<span class="sub">чтобы играть</span>');return null}
+ let r=null;
+ if(a==='start'){r=await rpc('dr_start',{p_token:TOK,p_bet:b});if(r)drBet=b}
+ else if(a==='press'){r=await rpc('dr_press',{p_token:TOK});if(r&&r.survived===false)rec('K',drBet,0,0);else if(r&&r.auto)rec('K',drBet,r.payout,r.mult)}
+ else if(a==='cash'){r=await rpc('dr_cash',{p_token:TOK});if(r&&r.payout!=null)rec('K',drBet,r.payout,r.mult)}
+ if(r&&r.balance!=null){bal=r.balance;save();upd()}
+ return r};
 /* ---------- Магазин звёзд (Telegram Stars) ---------- */
 document.addEventListener('click',e=>{const a=e.target.closest('[data-tg]');if(!a)return;e.preventDefault();const u=a.dataset.tg,t=window.Telegram&&Telegram.WebApp;if(t&&t.openTelegramLink)t.openTelegramLink(u);else window.open(u,'_blank')});
 const PACKS=[[100,100],[500,550],[1000,1200]];
@@ -687,7 +712,7 @@ function openShop(){if(!U)return say('Войдите,<span class="sub">чтоб�
  box.onclick=async e=>{const b=e.target.closest('.pkg');if(!b)return;if(b.id==='cbtn'){const v=Math.floor(+document.getElementById('csum').value);if(!(v>=15&&v<=10000)){err.style.color='';err.textContent='Сумма от 15 до 10 000 ⭐';return}b.dataset.s=v}btns().forEach(x=>x.disabled=true);err.textContent='';
   try{const r=await fetch(FN_URL+'/create-invoice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:TOK,stars:+b.dataset.s})});
    const j=await r.json().catch(()=>null);
-   if(!r.ok||!j||!j.invoice_link){err.textContent=(j&&j.error==='bad credentials')?'Ошибка входа — войдите заново':'Не удалось создать счёт';btns().forEach(x=>x.disabled=false);return}
+   if(!r.ok||!j||!j.invoice_link){err.textContent=(j&&j.error==='bad credentials')?'Ошибка входа — войдите заново':'Не удалось создать счёт'+(j&&j.error?' ('+String(j.error).slice(0,60)+')':'');btns().forEach(x=>x.disabled=false);return}
    const tg=window.Telegram&&window.Telegram.WebApp;
    const done=st=>{btns().forEach(x=>x.disabled=false);if(st==='paid'){err.style.color='var(--good)';err.textContent='Оплата прошла! Звёзды зачисляются…';let tries=0;const poll=setInterval(async()=>{tries++;try{const a=await rpc('my_balance',{p_token:TOK});if(a!=null&&a>bal){bal=a;save();upd();err.textContent='';err.style.color='';$('#sh').classList.add('hide');say('Пополнение зачислено!','w')}if(tries>10)clearInterval(poll)}catch(e){}},2000)}else if(st==='failed'){err.textContent='Платёж не прошёл'}else if(st==='cancelled'){err.textContent='Оплата отменена'}};
    if(tg&&tg.openInvoice)tg.openInvoice(j.invoice_link,done);else{window.open(j.invoice_link,'_blank');btns().forEach(x=>x.disabled=false)}
