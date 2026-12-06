@@ -255,7 +255,7 @@ const SB_URL='https://vaqtwabuvhinwtnjxqqh.supabase.co',SB_KEY='sb_publishable_2
 let TOK='',RES=null,busy=0,pollT=0;
 function toast(m,ok){let t=document.getElementById('tst');if(!t){t=document.createElement('div');t.id='tst';t.style.cssText='position:fixed;left:50%;top:max(14px,env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:99;max-width:90%;padding:10px 16px;border-radius:16px;color:#fff;font:600 14px -apple-system,system-ui,sans-serif;text-align:center;pointer-events:none';document.body.appendChild(t)}t.style.background=ok?'rgba(48,209,88,.95)':'rgba(255,69,58,.94)';t.textContent=m;t.style.display='block';clearTimeout(t.h);t.h=setTimeout(()=>{t.style.display='none'},3500)}
 async function rpc(f,a){try{const r=await fetch(SB_URL+'/rest/v1/rpc/'+f,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(a)});const j=await r.json().catch(()=>null);
- if(!r.ok){const m=(j&&j.message)||'';throw new Error(/could not find|does not exist/i.test(m)?'Сервер не обновлён: выполните SQL':m==='funds'?'Недостаточно ⭐':m==='forbidden'?'Нет доступа':'Ошибка связи')}return j}catch(e){toast(e.message&&e.message!=='Failed to fetch'?e.message:'Ошибка связи');return null}}
+ if(!r.ok){const m=(j&&j.message)||'';throw new Error(/could not find|does not exist/i.test(m)?'Сервер не обновлён: '+m.slice(0,90):m==='funds'?'Недостаточно ⭐':m==='forbidden'?'Нет доступа':'Ошибка связи')}return j}catch(e){toast(e.message&&e.message!=='Failed to fetch'?e.message:'Ошибка связи');return null}}
 let cs='idle',tab='arena',bal=10,bet=2,diff='med',state='idle',mult=1,cur=[];
 let PH='';try{PH=localStorage.getItem('sr_ph_'+U)||''}catch(e){}
 try{const v=localStorage.getItem('sr_bal_'+U);if(v!==null)bal=+v||0}catch(e){}
