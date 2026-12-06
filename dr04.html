@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0D0F1A">
+<title>ДР04</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0D0F1A; --ink2:#171A2B; --bone:#F4EFE7; --mute:rgba(244,239,231,.62);
+  --win:#43E0A0; --lose:#FF4D63; --line:rgba(244,239,231,.16);
+  --disp:'Unbounded','Onest',system-ui,sans-serif; --body:'Onest',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0}
+html,body{height:100%;background:#05060B;color:var(--bone);font-family:var(--body);overflow:hidden;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+.stage{position:relative;width:100%;max-width:480px;height:100%;height:100dvh;margin:0 auto;background:var(--ink);overflow:hidden;isolation:isolate}
+@media (min-width:520px){.stage{border-left:1px solid var(--line);border-right:1px solid var(--line)}}
+
+.photo{position:absolute;inset:0;z-index:0;overflow:hidden}
+.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%;opacity:0;transform:scale(1.02);transition:opacity .01s,filter .5s ease,transform .9s ease}
+.photo img.on{opacity:1}
+.photo img.ph-a{background:radial-gradient(90% 60% at 50% 30%,#3A4A9A,#1B2150 60%,#0D0F1A)}
+.photo img.ph-b{background:radial-gradient(90% 60% at 50% 30%,#8F2B3C,#4A1424 60%,#0D0F1A)}
+.stage.dim .photo img{filter:brightness(.18) blur(10px) saturate(.6);transform:scale(1.08);transition:filter .5s ease,transform .5s ease}
+.shade{position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(to bottom,rgba(13,15,26,.72) 0%,rgba(13,15,26,0) 26%,rgba(13,15,26,0) 46%,rgba(13,15,26,.78) 74%,rgba(13,15,26,.96) 100%)}
+.flash{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .6s ease}
+.stage.lost .flash{opacity:1;background:radial-gradient(120% 80% at 50% 50%,rgba(255,77,99,0) 40%,rgba(255,77,99,.38) 100%)}
+.stage.won .flash{opacity:1;background:radial-gradient(120% 80% at 50% 50%,rgba(67,224,160,0) 40%,rgba(67,224,160,.3) 100%)}
+
+.ui{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px calc(env(safe-area-inset-bottom,0px) + 100px)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.chip{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px 0 10px;border-radius:19px;background:rgba(13,15,26,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);font-weight:600;font-size:15px;color:var(--bone);cursor:pointer;font-family:var(--body)}
+.coin{width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFE28A,#E7A92B 70%);box-shadow:inset 0 0 0 2px rgba(120,70,0,.35)}
+.rtp{font-size:12px;color:var(--mute);padding-right:2px}
+
+.ladder{display:flex;gap:5px;margin-top:14px}
+.pip{flex:1;height:4px;border-radius:2px;background:rgba(244,239,231,.2);transition:background .35s,transform .35s}
+.pip.on{background:var(--win)}
+.stage.lost .pip.on{background:var(--lose)}
+
+.mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:26px;text-align:center}
+.mult{font-family:var(--disp);font-weight:900;font-size:clamp(54px,17vw,84px);line-height:1;letter-spacing:-.03em;text-shadow:0 6px 40px rgba(0,0,0,.55);transition:color .3s,opacity .3s,transform .3s}
+.mult.idle{opacity:.5}
+.mult.live{color:var(--win)}
+.mult.dead{color:var(--lose)}
+.mult.pop{animation:pop .45s cubic-bezier(.2,1.5,.4,1)}
+@keyframes pop{0%{transform:scale(.82)}100%{transform:scale(1)}}
+.payout{margin-top:10px;font-size:15px;color:var(--mute);min-height:22px;font-weight:500}
+.payout b{color:var(--bone);font-weight:600}
+
+.panel{display:flex;flex-direction:column;gap:12px}
+.note{text-align:center;font-size:14px;line-height:1.35;color:var(--mute);min-height:38px;display:flex;align-items:center;justify-content:center;padding:0 8px}
+.note strong{color:var(--bone);font-weight:600}
+.note.bad strong{color:var(--lose)} .note.good strong{color:var(--win)}
+
+.bets{display:flex;gap:8px}
+.bet{flex:1;height:44px;border-radius:14px;border:1px solid var(--line);background:rgba(13,15,26,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:var(--bone);font:600 15px var(--body);cursor:pointer;transition:background .2s,color .2s,border-color .2s,transform .1s}
+.bet.sel{background:var(--bone);color:var(--ink);border-color:var(--bone)}
+.bet:active{transform:scale(.96)}
+
+.row{display:flex;gap:10px}
+.btn{height:68px;border:0;border-radius:22px;font-family:var(--disp);font-weight:700;cursor:pointer;transition:transform .12s,opacity .25s,background .25s,flex .3s;position:relative;overflow:hidden}
+.btn:active:not(:disabled){transform:scale(.97)}
+.go{flex:1.4;background:var(--bone);color:var(--ink);font-size:26px;letter-spacing:.02em;box-shadow:0 10px 36px rgba(244,239,231,.18)}
+.go:disabled{opacity:.55;cursor:default}
+.go.busy::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(13,15,26,.14) 50%,transparent 70%);transform:translateX(-100%);animation:sweep 1s linear infinite}
+@keyframes sweep{to{transform:translateX(100%)}}
+.take{flex:1;background:var(--win);color:#06281B;font-size:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;line-height:1.1}
+.take small{font-family:var(--body);font-weight:600;font-size:14px;opacity:.8}
+.take:disabled{opacity:.4;cursor:default}
+.hide{display:none!important}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.toast{position:absolute;left:50%;top:44%;z-index:4;transform:translate(-50%,10px);opacity:0;pointer-events:none;font-family:var(--disp);font-weight:900;font-size:34px;color:var(--win);text-shadow:0 6px 40px rgba(0,0,0,.7);transition:opacity .35s,transform .5s cubic-bezier(.2,1.2,.3,1);white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,-10px)}
+.toast.bad{color:var(--lose)}
+:focus-visible{outline:3px solid var(--win);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important}}
+@media (max-height:640px){.mid{padding-top:10px}.btn{height:58px}}
+</style>
+</head>
+<body>
+<main class="stage" id="stage">
+  <div class="photo" aria-hidden="true">
+    <img id="imA" class="on ph-a" alt="">
+    <img id="imB" class="ph-b" alt="">
+  </div>
+  <div class="shade"></div><div class="flash"></div>
+
+  <div class="ui">
+    <div class="top">
+      <button class="chip" id="balBtn" aria-label="Баланс"><span class="coin"></span><span id="bal">0</span></button>
+      <span class="rtp">RTP 90%</span>
+    </div>
+    <div class="ladder" id="ladder" aria-hidden="true"></div>
+
+    <div class="mid">
+      <div class="mult idle" id="mult" aria-live="polite">x1.00</div>
+      <div class="payout" id="payout"></div>
+    </div>
+
+    <div class="panel">
+      <div class="note" id="note"></div>
+      <div class="bets" id="bets"></div>
+      <div class="row">
+        <button class="btn take hide" id="take"><span>Забрать</span><small id="takeAmt"></small></button>
+        <button class="btn go" id="go">ЖАТЬ</button>
+      </div>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+</main>
+
+<script>
+(()=>{
+/* ---------- Математика ----------
+   P[i] — шанс, что картинка НЕ сменится на (i+1)-м нажатии.
+   Икс на шаге k = RTP / (P1·…·Pk), поэтому RTP = 90% при ЛЮБОЙ стратегии выхода.
+   Бросок и баланс считает СЕРВЕР (Supabase: dr_start / dr_press / dr_cash).
+   Эти же числа должны стоять в SQL (_dr_p). Здесь они нужны только для отображения. */
+const RTP=.9, P=[.90,.85,.80,.75,.70,.65,.60,.55,.50], BETS=[10,50,100,500];
+const M=[];{let s=1;P.forEach(p=>{s*=p;M.push(Math.round(RTP/s*100)/100)})}
+
+const $=id=>document.getElementById(id), stage=$('stage');
+const imgs={A:$('imA'),B:$('imB')};
+/* Картинки: ссылки или пути к файлам. Пусто — показываются заглушки. */
+const IMG_IDLE='https://i.postimg.cc/ryDSDXFx/clean-photorealistic-high-quality-selfie-2.jpg';  // в ожидании ставки и пока икс растёт
+const IMG_LOSE='https://i.postimg.cc/nrfcVDh5/high-quality-sharp-version-2.jpg';  // проигрыш
+if(IMG_IDLE){imgs.A.src=IMG_IDLE;imgs.A.classList.remove('ph-a')}
+if(IMG_LOSE){imgs.B.src=IMG_LOSE;imgs.B.classList.remove('ph-b')}
+let bal=0,bet=50,step=0,st='idle'; // idle | busy | playing | over
+
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const fmt=n=>(Math.round(n*100)/100).toLocaleString('ru-RU',{maximumFractionDigits:2});
+const tg=window.Telegram&&Telegram.WebApp;
+const hap=(t,k)=>{try{const h=(tg||(parent.Telegram&&parent.Telegram.WebApp)||{}).HapticFeedback;h&&(t==='n'?h.notificationOccurred(k):h.impactOccurred(k))}catch(e){}};
+
+/* ---------- Связь с приложением (баланс и сервер) ---------- */
+const host=(parent!==window)?parent:null;
+const api=async(a,b)=>{try{return host&&host.drApi?await host.drApi(a,b):null}catch(e){return null}};
+window.onBal=v=>{if(typeof v==='number'){bal=v;$('bal').textContent=fmt(bal);render()}};
+api('bal').then(v=>window.onBal(v));
+
+/* ---------- UI ---------- */
+const ladder=$('ladder');P.forEach(()=>{const d=document.createElement('i');d.className='pip';ladder.appendChild(d)});
+const betsEl=$('bets');
+BETS.forEach(b=>{const e=document.createElement('button');e.className='bet';e.textContent=b;e.onclick=()=>{if(st!=='idle')return;bet=b;hap('i','light');render()};betsEl.appendChild(e)});
+
+function setNote(html,cls){const n=$('note');n.className='note '+(cls||'');n.innerHTML=html}
+function popMult(){const m=$('mult');m.classList.remove('pop');void m.offsetWidth;m.classList.add('pop')}
+function toast(t,bad){const e=$('toast');e.textContent=t;e.className='toast show'+(bad?' bad':'');setTimeout(()=>e.classList.remove('show'),1500)}
+
+function render(){
+  $('bal').textContent=fmt(bal);
+  [...betsEl.children].forEach((e,i)=>e.classList.toggle('sel',BETS[i]===bet));
+  [...ladder.children].forEach((e,i)=>e.classList.toggle('on',i<step));
+  const idle=st==='idle',playing=st==='playing',busy=st==='busy',over=st==='over';
+  betsEl.classList.toggle('hide',!idle);
+  $('take').classList.toggle('hide',!(step>0&&(playing||busy)));
+  $('take').disabled=!playing;
+  $('go').disabled=busy||over;
+  $('go').classList.toggle('busy',busy);
+  const m=$('mult');
+  if(over&&stage.classList.contains('lost')){m.className='mult dead';m.textContent='x0.00'}
+  else if(step>0){m.className='mult live';m.textContent='x'+M[step-1].toFixed(2)}
+  else{m.className='mult idle';m.textContent='x'+(M[0]).toFixed(2)}
+  if(step>0&&!(over&&stage.classList.contains('lost'))){const w=Math.floor(bet*M[step-1]);$('payout').innerHTML='Выплата <b>'+fmt(w)+'</b>';$('takeAmt').textContent=fmt(w)}
+  else $('payout').textContent='';
+  if(idle&&!stage.classList.contains('won')&&!stage.classList.contains('lost'))
+    setNote(bal<bet?'Не хватает на ставку. Нажми на баланс, чтобы пополнить.':'Выбери ставку и жми <strong>ЖАТЬ</strong>. Картинка осталась — икс растёт.');
+  if(playing){const nx=P[step];setNote('Картинка осталась. Дальше <strong>x'+M[step].toFixed(2)+'</strong>, риск смены <strong>'+Math.round((1-nx)*100)+'%</strong>')}
+  if(busy)setNote('Обновляем картинку…');
+}
+
+async function swapTo(which){ // затемнение → смена → появление
+  stage.classList.add('dim');await sleep(520);
+  imgs.A.classList.toggle('on',which==='A');imgs.B.classList.toggle('on',which==='B');
+  await sleep(260+Math.random()*320);
+  stage.classList.remove('dim');
+}
+
+async function press(){
+  if(st==='busy'||st==='over')return;
+  if(st==='idle'){
+    if(bal<bet){$('bets').classList.add('shake');hap('n','warning');setTimeout(()=>$('bets').classList.remove('shake'),450);render();return}
+    st='busy';render();
+    const s=await api('start',bet);                       // сервер списывает ставку
+    if(!s){st='idle';render();return}
+    step=0;stage.classList.remove('won','lost');
+  }
+  st='busy';render();hap('i','medium');
+  const [res]=await Promise.all([api('press'),(async()=>{stage.classList.add('dim');await sleep(520)})()]);
+  if(!res||res.survived===undefined){stage.classList.remove('dim');st='playing';render();return}
+  if(res.survived){
+    await sleep(260+Math.random()*320);stage.classList.remove('dim');
+    step=res.step;popMult();hap('n','success');
+    if(res.auto){st='busy';render();await sleep(700);return win(res.payout,true)}
+    st='playing';render();
+  }else{
+    imgs.A.classList.remove('on');imgs.B.classList.add('on');
+    await sleep(300+Math.random()*300);stage.classList.remove('dim');
+    st='over';stage.classList.add('lost');
+    render();toast('−'+fmt(bet),true);hap('n','error');
+    setNote('<strong>Ты проиграл.</strong> Икс сгорел, ставка потеряна.','bad');
+    await sleep(2600);
+    stage.classList.remove('lost');step=0;st='idle';
+    await swapTo('A');render();
+  }
+}
+
+async function win(w,auto){
+  st='over';stage.classList.add('won');render();
+  $('mult').className='mult live';popMult();
+  toast('+'+fmt(w));hap('n','success');
+  setNote(auto?'<strong>Максимум x'+M[step-1].toFixed(2)+'.</strong> Выплата начислена.':'<strong>Забрано '+fmt(w)+'.</strong> Икс сохранён.','good');
+  await sleep(1800);
+  stage.classList.remove('won');step=0;st='idle';render();
+}
+async function cash(){
+  if(st!=='playing'||step<1)return;
+  st='busy';render();
+  const r=await api('cash');                              // сервер зачисляет выигрыш
+  if(!r||r.payout==null){st='playing';render();return}
+  win(r.payout,false);
+}
+
+$('go').onclick=press;
+$('take').onclick=cash;
+$('balBtn').onclick=()=>{if(st==='idle')api('shop')};
+document.addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();press()}});
+
+render();
+})();
+</script>
+</body>
+</html>
