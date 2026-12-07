@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Русская рулетка</title>
+<style>
+:root{--bg:#07080e;--gl:rgba(255,255,255,.07);--gb:rgba(255,255,255,.13);--win:#43e0a0;--lose:#ff4d63;--mute:rgba(255,255,255,.6);--font:-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',Roboto,sans-serif}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:#fff;font-family:var(--font);overflow:hidden;user-select:none;-webkit-user-select:none}
+body{background:radial-gradient(100% 50% at 50% 28%,rgba(255,140,40,.16),transparent 65%),radial-gradient(90% 45% at 100% 0,rgba(191,90,242,.12),transparent 60%),linear-gradient(#0b0a10,#050509)}
+.app{height:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px calc(env(safe-area-inset-bottom,0px) + 96px)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.bk,.chip{height:38px;border-radius:19px;border:1px solid var(--gb);background:var(--gl);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;font:600 15px var(--font);padding:0 14px;display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+h1{font-size:19px;font-weight:800;letter-spacing:-.02em}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.st{background:var(--gl);border:1px solid var(--gb);border-radius:18px;padding:9px 12px}
+.st small{display:block;font-size:11px;color:var(--mute);margin-bottom:2px}.st b{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums}
+.st.hot b{color:var(--win)}.st.risk b{color:#ffb02e}
+.stage{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.stage.shake{animation:sh .55s}@keyframes sh{15%{transform:translate(-12px,5px)}35%{transform:translate(10px,-6px)}55%{transform:translate(-7px,3px)}80%{transform:translate(4px,-2px)}}
+svg#rv{width:min(78vw,300px,100%);height:auto;max-height:100%;filter:drop-shadow(0 24px 40px rgba(0,0,0,.6))}
+#cyl{transform-origin:0 0;transition:transform .7s cubic-bezier(.22,1.1,.36,1)}
+#cyl.spin{transition:transform 1.6s cubic-bezier(.12,.7,.15,1)}
+.ch .core{fill:url(#chg)}.ch .ring{fill:none;stroke:rgba(255,255,255,.18);stroke-width:2}
+.ch.safe .ring{stroke:var(--win);filter:drop-shadow(0 0 6px rgba(67,224,160,.9))}
+.ch.safe .core{fill:url(#chok)}
+.ch.dead .ring{stroke:var(--lose);filter:drop-shadow(0 0 8px rgba(255,77,99,.9))}
+.ch.ghost .ring{stroke:rgba(255,176,46,.7)}
+.bullet{opacity:0;transition:opacity .3s}.ch.dead .bullet,.ch.ghost .bullet{opacity:1}
+.mark{fill:none;stroke:rgba(255,255,255,.55);stroke-width:2.5;stroke-dasharray:6 6;animation:mk 8s linear infinite;transform-origin:0 -78px}@keyframes mk{to{transform:rotate(360deg)}}
+.hammer{transition:transform .08s}.hammer.fire{transform:translateY(6px) scaleY(.9)}
+.flash{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 38%,#fff 0,#ffd9a0 12%,rgba(255,60,40,.6) 40%,rgba(255,60,40,0) 75%)}
+.flash.go{animation:fl .6s ease-out}@keyframes fl{0%{opacity:1}100%{opacity:0}}
+.ladder{display:flex;gap:6px}.rg{flex:1;text-align:center;padding:7px 0;border-radius:12px;font-size:12px;font-weight:700;background:var(--gl);border:1px solid var(--gb);color:var(--mute);transition:.3s}
+.rg.on{background:rgba(67,224,160,.16);border-color:rgba(67,224,160,.6);color:var(--win);box-shadow:0 0 16px rgba(67,224,160,.25)}
+.panel{display:flex;flex-direction:column;gap:9px}
+.note{text-align:center;font-size:14px;color:var(--mute);min-height:20px}.note b{color:#fff}.note.win b{color:var(--win)}.note.bad b{color:var(--lose)}
+.row{display:flex;gap:8px}.lbl{font-size:11px;color:var(--mute);margin:0 2px -3px}
+.opt{flex:1;height:42px;border-radius:14px;border:1px solid var(--gb);background:var(--gl);color:#fff;font:600 15px var(--font);cursor:pointer;transition:.2s}
+.opt.sel{background:#fff;color:#0b0d16;border-color:#fff}.opt:active{transform:scale(.96)}
+.btn{height:62px;border:0;border-radius:22px;font:800 19px var(--font);color:#fff;cursor:pointer;transition:transform .12s,opacity .2s}
+.btn:active:not(:disabled){transform:scale(.97)}.btn:disabled{opacity:.45}
+.pull{flex:1.5;background:linear-gradient(#ff5a4d,#d9261a);box-shadow:0 10px 30px rgba(255,77,60,.4)}
+.take{flex:1;background:linear-gradient(#4de8aa,#1fbf7c);color:#052a1b;box-shadow:0 10px 30px rgba(67,224,160,.35);font-size:15px;line-height:1.1}
+.take small{display:block;font-size:13px;font-weight:700;opacity:.8}
+.start{flex:1;background:linear-gradient(#2f8cff,#0a66e8);box-shadow:0 10px 30px rgba(10,132,255,.4)}
+.hide{display:none!important}
+.toast{position:fixed;left:50%;top:34%;transform:translate(-50%,10px);opacity:0;pointer-events:none;font-weight:900;font-size:44px;letter-spacing:-.02em;color:var(--win);text-shadow:0 8px 40px rgba(0,0,0,.7);transition:.4s cubic-bezier(.2,1.2,.3,1);white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,-14px)}.toast.bad{color:var(--lose)}
+@media (max-height:720px){.app{gap:7px}.btn{height:54px}}
+</style></head><body>
+<div class="app">
+ <div class="top"><button class="bk" id="back">‹ Меню</button><h1>Русская рулетка</h1><button class="chip" id="balb"><span>⭐</span><span id="bal">0</span></button></div>
+ <div class="stats"><div class="st"><small>Множитель</small><b id="mu">x1.00</b></div><div class="st"><small>Выплата</small><b id="pay">0</b></div><div class="st risk"><small>Риск выстрела</small><b id="rk">17%</b></div></div>
+ <div class="stage" id="stage">
+  <svg id="rv" viewBox="-150 -150 300 300">
+   <defs>
+    <radialGradient id="body" cx=".4" cy=".35"><stop offset="0" stop-color="#8b93a8"/><stop offset=".55" stop-color="#3a4052"/><stop offset="1" stop-color="#171a24"/></radialGradient>
+    <radialGradient id="chg" cx=".4" cy=".35"><stop offset="0" stop-color="#2a2f3d"/><stop offset="1" stop-color="#07080d"/></radialGradient>
+    <radialGradient id="chok" cx=".4" cy=".35"><stop offset="0" stop-color="#1c3b31"/><stop offset="1" stop-color="#07140f"/></radialGradient>
+    <radialGradient id="brass" cx=".35" cy=".3"><stop offset="0" stop-color="#ffe9a8"/><stop offset=".6" stop-color="#d79a2b"/><stop offset="1" stop-color="#7a4e0e"/></radialGradient>
+   </defs>
+   <circle r="138" fill="none" stroke="rgba(255,176,46,.12)" stroke-width="2"/>
+   <g id="cyl">
+    <circle r="124" fill="url(#body)" stroke="rgba(255,255,255,.2)" stroke-width="2"/>
+    <g id="flutes"></g>
+    <circle r="26" fill="#10131b" stroke="rgba(255,255,255,.25)" stroke-width="2"/><circle r="9" fill="#2b3040"/>
+    <g id="chs"></g>
+   </g>
+   <circle class="mark" cx="0" cy="-78" r="34"/>
+   <g class="hammer" id="hm"><path d="M-10 -150l20 0 6 22-32 0z" fill="#c9ced9"/><rect x="-5" y="-135" width="10" height="9" rx="2" fill="#7b8294"/></g>
+  </svg>
+ </div>
+ <div class="ladder" id="ladder"></div>
+ <div class="panel">
+  <div class="note" id="note"></div>
+  <div id="setup"><div class="lbl">Ставка</div><div class="row" id="bets"></div></div>
+  <div class="row"><button class="btn start" id="start">Зарядить · 50 ⭐</button><button class="btn pull hide" id="pull">Нажать курок</button><button class="btn take hide" id="take">Забрать<small id="ta"></small></button></div>
+ </div>
+</div>
+<div class="flash" id="flash"></div><div class="toast" id="toast"></div>
+<script>
+(()=>{
+const H=parent!==window?parent:null,$=id=>document.getElementById(id);
+const api=async(fn,a)=>{try{return H&&H.gApi?await H.gApi(fn,a):null}catch(e){return null}};
+const fmt=n=>(Math.round(n*100)/100).toLocaleString('ru-RU',{maximumFractionDigits:2});
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const hap=(t,k)=>{try{const h=H.Telegram.WebApp.HapticFeedback;t==='n'?h.notificationOccurred(k):h.impactOccurred(k)}catch(e){}};
+let ac=null;const tone=(f,d=.1,ty='sine',v=.06,s=0)=>{try{ac=ac||new (window.AudioContext||webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(v,ac.currentTime+s);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+s+d);o.connect(g);g.connect(ac.destination);o.start(ac.currentTime+s);o.stop(ac.currentTime+s+d)}catch(e){}};
+const MUL=[1,1.15,1.44,1.92,2.88,5.76];   // как в _rr_mult на сервере: 0.96·6/(6−n)
+let bal=0,bet=50,st='idle',n=0,busy=false,rot=0;
+const BETS=[10,50,100,500];
+// барабан
+const chs=$('chs'),NS='http://www.w3.org/2000/svg',ch=[];
+for(let i=0;i<6;i++){const a=i*Math.PI/3,x=78*Math.sin(a),y=-78*Math.cos(a);
+ const g=document.createElementNS(NS,'g');g.setAttribute('class','ch');g.setAttribute('transform','translate('+x+' '+y+')');
+ g.innerHTML='<circle class="core" r="27"/><circle class="ring" r="27"/><g class="bullet"><circle r="14" fill="url(#brass)" stroke="#5b3a08" stroke-width="1.5"/><circle r="6" fill="#ffe08a" opacity=".6"/></g>';
+ chs.appendChild(g);ch.push(g);
+ const f=document.createElementNS(NS,'circle');f.setAttribute('cx',(116*Math.sin(a+Math.PI/6)).toFixed(1));f.setAttribute('cy',(-116*Math.cos(a+Math.PI/6)).toFixed(1));f.setAttribute('r','6');f.setAttribute('fill','rgba(0,0,0,.35)');$('flutes').appendChild(f)}
+const lad=$('ladder');MUL.slice(1).forEach((m,i)=>{const d=document.createElement('div');d.className='rg';d.textContent='x'+m.toFixed(2);lad.appendChild(d)});
+const betsEl=$('bets');BETS.forEach(b=>{const e=document.createElement('button');e.className='opt';e.textContent=b;e.onclick=()=>{if(st==='play'||busy)return;bet=b;tone(520,.04);render()};betsEl.appendChild(e)});
+function note(h,c){const e=$('note');e.className='note '+(c||'');e.innerHTML=h}
+function toast(t,bad){const e=$('toast');e.textContent=t;e.className='toast show'+(bad?' bad':'');setTimeout(()=>e.classList.remove('show'),1700)}
+function render(){
+ $('bal').textContent=fmt(bal);
+ [...betsEl.children].forEach((e,i)=>e.classList.toggle('sel',BETS[i]===bet));
+ const play=st==='play';
+ $('setup').classList.toggle('hide',play);$('start').classList.toggle('hide',play);
+ $('pull').classList.toggle('hide',!play);$('take').classList.toggle('hide',!play||n<1);
+ $('pull').disabled=busy;$('take').disabled=busy;$('start').disabled=busy;
+ $('start').textContent='Зарядить · '+bet+' ⭐';
+ $('mu').textContent='x'+MUL[n].toFixed(2);$('mu').parentNode.classList.toggle('hot',n>0);
+ $('pay').textContent=n>0?fmt(Math.floor(bet*MUL[n])):'0';
+ $('ta').textContent=n>0?fmt(Math.floor(bet*MUL[n]))+' ⭐':'';
+ $('rk').textContent=play?Math.round(100/(6-n))+'%':'17%';
+ [...lad.children].forEach((e,i)=>e.classList.toggle('on',i<n));
+}
+const turn=(deg,spin)=>{const c=$('cyl');c.classList.toggle('spin',!!spin);rot+=deg;c.style.transform='rotate('+rot+'deg)'};
+function clearCh(){ch.forEach(g=>g.setAttribute('class','ch'))}
+async function start(){
+ if(busy)return;
+ if(bal<bet){$('stage').classList.add('shake');setTimeout(()=>$('stage').classList.remove('shake'),550);note('Не хватает ⭐ — <b>пополните баланс</b>','bad');hap('n','warning');return}
+ busy=true;render();
+ const r=await api('rr_start',{p_bet:bet});
+ if(!r){busy=false;render();return}
+ clearCh();n=0;st='play';note('Крутим барабан…');
+ turn(-360*3-rot%360,true);for(let i=0;i<14;i++)tone(900-i*20,.03,'square',.03,i*.1);
+ await sleep(1700);busy=false;note('Барабан заряжен. Шанс выстрела <b>17%</b>');render();
+}
+async function pull(){
+ if(st!=='play'||busy)return;
+ busy=true;render();hap('i','heavy');
+ $('hm').classList.add('fire');setTimeout(()=>$('hm').classList.remove('fire'),120);
+ const r=await api('rr_pull');
+ if(!r||r.none){busy=false;render();return}
+ if(r.dead){
+  ch[n].classList.add('dead');ch[r.bullet].classList.add('dead');
+  tone(90,.5,'sawtooth',.2);tone(160,.25,'square',.12,.02);tone(60,.7,'sine',.2,.04);hap('n','error');
+  $('flash').classList.remove('go');void $('flash').offsetWidth;$('flash').classList.add('go');
+  $('stage').classList.add('shake');setTimeout(()=>$('stage').classList.remove('shake'),600);
+  st='idle';toast('БАХ! −'+bet,true);note('<b>Выстрел.</b> Ставка потеряна.','bad');
+  H&&H.gRec&&H.gRec('R',bet,0,0);n=0;busy=false;render();return}
+ tone(1400,.03,'square',.05);tone(700,.05,'square',.04,.04);
+ ch[n].classList.add('safe');n=r.n;
+ await sleep(250);turn(-60,false);hap('n','success');
+ if(r.auto){await sleep(700);ch[r.bullet].classList.add('ghost');win(r.payout,r.mult);return}
+ note('Щёлк — <b>пусто</b>. Дальше <b>x'+MUL[n+1].toFixed(2)+'</b>, риск <b>'+Math.round(100/(6-n))+'%</b>');
+ busy=false;render();
+}
+async function cash(){
+ if(st!=='play'||busy||n<1)return;
+ busy=true;render();const r=await api('rr_cash');
+ if(!r||r.payout==null){busy=false;render();return}
+ ch[r.bullet].classList.add('ghost');win(r.payout,r.mult);
+}
+function win(p,m){st='idle';busy=false;toast('+'+fmt(p)+' ⭐');tone(523,.12);tone(659,.12,'sine',.06,.1);tone(784,.2,'sine',.06,.2);hap('n','success');
+ note('Забрано <b>'+fmt(p)+' ⭐</b> · <b>x'+m.toFixed(2)+'</b>','win');H&&H.gRec&&H.gRec('R',bet,p,m);n=0;render()}
+$('start').onclick=start;$('pull').onclick=pull;$('take').onclick=cash;
+$('back').onclick=()=>{H&&H.goTab&&H.goTab('menu')};
+$('balb').onclick=()=>{H&&H.openShop&&H.openShop()};
+window.onBal=v=>{if(typeof v==='number'){bal=v;render()}};
+try{if(H&&H.gBal)bal=H.gBal()}catch(e){}
+note('Один патрон на шесть камер. Выбери ставку');render();
+})();
+</script></body></html>

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Бонусы</title>
+<style>
+:root{--bg:#07080e;--gl:rgba(255,255,255,.07);--gb:rgba(255,255,255,.13);--win:#43e0a0;--gold:#ffc83d;--mute:rgba(255,255,255,.6);--font:-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',Roboto,sans-serif}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:#fff;font-family:var(--font);overflow:hidden;user-select:none;-webkit-user-select:none}
+body{background:radial-gradient(100% 50% at 50% 30%,rgba(255,200,61,.17),transparent 65%),radial-gradient(90% 45% at 0 0,rgba(10,132,255,.16),transparent 60%),linear-gradient(#0a0c14,#05060b)}
+.app{height:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px calc(env(safe-area-inset-bottom,0px) + 96px)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.bk,.chip{height:38px;border-radius:19px;border:1px solid var(--gb);background:var(--gl);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;font:600 15px var(--font);padding:0 14px;display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+h1{font-size:20px;font-weight:800;letter-spacing:-.02em}
+.sub{text-align:center;color:var(--mute);font-size:14px;margin-top:-4px}
+.wheelbox{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+#wheel{width:min(82vw,320px,100%);aspect-ratio:1;filter:drop-shadow(0 20px 40px rgba(0,0,0,.55))}
+#rot{transform-origin:0 0;transition:transform 5.2s cubic-bezier(.12,.62,.08,1)}
+.ptr{position:absolute;top:calc(50% - min(41vw,160px) - 10px);left:50%;transform:translateX(-50%);width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-top:26px solid #fff;filter:drop-shadow(0 4px 8px rgba(0,0,0,.6));z-index:2}
+.hub{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:70px;height:70px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff1b8,#ffc83d 60%,#b8821a);box-shadow:0 0 0 5px rgba(0,0,0,.4),0 8px 20px rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;font-size:30px;z-index:1}
+.info{display:flex;gap:8px}.card{flex:1;background:var(--gl);border:1px solid var(--gb);border-radius:18px;padding:10px 12px}
+.card small{display:block;font-size:11px;color:var(--mute);margin-bottom:3px}.card b{font-size:16px;font-weight:800}
+.card.dep b{color:var(--gold)}
+.go{height:62px;border:0;border-radius:22px;font:800 20px var(--font);color:#2a1a00;background:linear-gradient(#ffd966,#f0a81c);box-shadow:0 10px 30px rgba(255,200,61,.35);cursor:pointer;transition:transform .12s,opacity .2s}
+.go:active:not(:disabled){transform:scale(.97)}.go:disabled{opacity:.5;color:#fff;background:rgba(255,255,255,.12);box-shadow:none}
+.res{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(3,4,10,.7);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);z-index:5}
+.res.on{display:flex}.rb{width:min(86vw,320px);text-align:center;padding:26px 20px;border-radius:30px;background:linear-gradient(rgba(255,255,255,.12),rgba(255,255,255,.05));border:1px solid var(--gb);box-shadow:0 20px 60px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.2);animation:pp .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pp{from{transform:scale(.7);opacity:0}}
+.rb .big{font-size:54px;font-weight:900;letter-spacing:-.03em;color:var(--gold);text-shadow:0 0 30px rgba(255,200,61,.5)}
+.rb p{color:var(--mute);margin:6px 0 18px;font-size:14px}.rb button{height:50px;width:100%;border:0;border-radius:18px;background:#fff;color:#0b0d16;font:700 16px var(--font);cursor:pointer}
+@media (max-height:700px){.app{gap:8px}.go{height:54px}}
+</style></head><body>
+<div class="app">
+ <div class="top"><button class="bk" id="back">‹ Меню</button><h1>Бонусы</h1><button class="chip" id="balb"><span>⭐</span><span id="bal">0</span></button></div>
+ <div class="sub">Крути колесо раз в день: от 1 до 15 ⭐ или бонус к пополнению до 10%</div>
+ <div class="wheelbox"><div class="ptr"></div><svg id="wheel" viewBox="-150 -150 300 300"><defs><radialGradient id="rim" cx=".5" cy=".5" r=".5"><stop offset=".9" stop-color="#2a2f44"/><stop offset="1" stop-color="#0d0f19"/></radialGradient></defs><circle r="148" fill="url(#rim)"/><g id="rot"></g></svg><div class="hub">🎁</div></div>
+ <div class="info"><div class="card"><small>Следующая попытка</small><b id="cd">—</b></div><div class="card dep"><small>Бонус к пополнению</small><b id="dp">нет</b></div></div>
+ <button class="go" id="go" disabled>Загрузка…</button>
+</div>
+<div class="res" id="res"><div class="rb"><div class="big" id="rbig"></div><p id="rtxt"></p><button id="rok">Отлично</button></div></div>
+<script>
+(()=>{
+const H=parent!==window?parent:null,$=id=>document.getElementById(id);
+const api=async(fn,a)=>{try{return H&&H.gApi?await H.gApi(fn,a):null}catch(e){return null}};
+const fmt=n=>Math.round(n).toLocaleString('ru-RU');
+const hap=(t,k)=>{try{const h=H.Telegram.WebApp.HapticFeedback;t==='n'?h.notificationOccurred(k):h.impactOccurred(k)}catch(e){}};
+let ac=null;const tone=(f,d=.1,ty='sine',v=.05,s=0)=>{try{ac=ac||new (window.AudioContext||webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(v,ac.currentTime+s);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+s+d);o.connect(g);g.connect(ac.destination);o.start(ac.currentTime+s);o.stop(ac.currentTime+s+d)}catch(e){}};
+const SEG=['1','3','d3','2','5','1','8','2','d5','4','10','1','6','d10','3','15'];   // порядок секторов по кругу
+const N=SEG.length,A=360/N,COL=['#1d2b55','#2a1f4d','#1a3a44','#3a2a1a'],NS='http://www.w3.org/2000/svg';
+const rot=$('rot');
+const pt=(r,a)=>[(r*Math.sin(a)).toFixed(2),(-r*Math.cos(a)).toFixed(2)];
+SEG.forEach((s,i)=>{
+ const a0=i*A*Math.PI/180,a1=(i+1)*A*Math.PI/180,am=(a0+a1)/2,[x0,y0]=pt(142,a0),[x1,y1]=pt(142,a1);
+ const dep=s[0]==='d',p=document.createElementNS(NS,'path');
+ p.setAttribute('d','M0 0L'+x0+' '+y0+'A142 142 0 0 1 '+x1+' '+y1+'Z');
+ p.setAttribute('fill',dep?'#6b4a06':COL[i%4]);p.setAttribute('stroke','rgba(255,255,255,.14)');p.setAttribute('stroke-width','1');rot.appendChild(p);
+ const t=document.createElementNS(NS,'text'),[tx,ty]=pt(104,am);
+ t.setAttribute('transform','translate('+tx+' '+ty+') rotate('+(am*180/Math.PI)+')');
+ t.setAttribute('text-anchor','middle');t.setAttribute('dominant-baseline','middle');t.setAttribute('fill',dep?'#ffd66b':'#fff');
+ t.setAttribute('font-weight','800');t.setAttribute('font-size',dep?'17':'21');t.setAttribute('font-family','-apple-system,Segoe UI,sans-serif');
+ t.textContent=dep?'+'+s.slice(1)+'%':s;rot.appendChild(t);
+ if(!dep){const st=document.createElementNS(NS,'text'),[sx,sy]=pt(126,am);st.setAttribute('transform','translate('+sx+' '+sy+') rotate('+(am*180/Math.PI)+')');st.setAttribute('text-anchor','middle');st.setAttribute('dominant-baseline','middle');st.setAttribute('font-size','10');st.textContent='⭐';rot.appendChild(st)}
+});
+// лампочки по ободу
+for(let i=0;i<N;i++){const [x,y]=pt(146,i*A*Math.PI/180);const c=document.createElementNS(NS,'circle');c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('r','2.4');c.setAttribute('fill','#ffd66b');rot.appendChild(c)}
+let bal=0,can=false,left=0,total=0,timer=0,spinning=false,pend=0;
+function cdTxt(s){s=Math.max(0,s|0);return String(s/3600|0).padStart(2,'0')+':'+String(s%3600/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function render(){
+ $('bal').textContent=fmt(bal);
+ $('dp').textContent=pend>0?'+'+pend+'%':'нет';
+ const g=$('go');
+ if(spinning){g.disabled=true;g.textContent='Крутится…'}
+ else if(can){g.disabled=false;g.textContent='Крутить колесо'}
+ else{g.disabled=true;g.textContent='Приходи завтра'}
+ $('cd').textContent=can?'Готово!':cdTxt(left);
+}
+function tick(){clearInterval(timer);timer=setInterval(()=>{if(can)return;left--;if(left<=0){load();return}render()},1000)}
+async function load(){const r=await api('bonus_status');if(!r){$('go').textContent='Нет связи';return}can=r.can;left=r.left_sec;pend=r.dep_pct;render();tick()}
+let angle=0;
+async function spin(){
+ if(!can||spinning)return;
+ spinning=true;render();hap('i','medium');
+ const r=await api('bonus_spin');
+ if(!r||!r.kind){spinning=false;render();load();return}
+ const label=r.kind==='stars'?String(r.amount):'d'+r.amount,idx=SEG.map((s,i)=>s===label?i:-1).filter(i=>i>=0);
+ const pick=idx[Math.floor(Math.random()*idx.length)],jit=(Math.random()-.5)*A*.6;
+ // сектор pick должен оказаться под указателем (вверху)
+ const target=360*6+(360-(pick*A+A/2))+jit;angle=angle-(angle%360)+target;
+ rot.style.transform='rotate('+angle+'deg)';
+ for(let i=0;i<30;i++)tone(700+(i%2)*160,.03,'square',.025,i*.16+i*i*.004);
+ setTimeout(()=>{
+  spinning=false;can=false;if(r.balance!=null)bal=r.balance;
+  if(r.kind==='stars'){$('rbig').textContent='+'+r.amount+' ⭐';$('rtxt').textContent='Зачислено на баланс. Возвращайся завтра за новым бонусом.'}
+  else{$('rbig').textContent='+'+r.amount+'%';$('rtxt').textContent='Бонус к следующему пополнению. Он применится автоматически.';pend=Math.max(pend,r.amount)}
+  tone(523,.12);tone(659,.12,'sine',.06,.1);tone(784,.25,'sine',.06,.2);hap('n','success');
+  $('res').classList.add('on');load()},5400);
+}
+$('go').onclick=spin;$('rok').onclick=()=>$('res').classList.remove('on');
+$('back').onclick=()=>{H&&H.goTab&&H.goTab('menu')};
+$('balb').onclick=()=>{H&&H.openShop&&H.openShop()};
+window.onBal=v=>{if(typeof v==='number'){bal=v;render()}};
+try{if(H&&H.gBal)bal=H.gBal()}catch(e){}
+render();load();
+})();
+</script></body></html>
