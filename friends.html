@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Друзья</title>
+<style>
+:root{--bg:#07080e;--gl:rgba(255,255,255,.07);--gb:rgba(255,255,255,.12);--win:#3ddc97;--gold:#ffc83d;--mute:rgba(255,255,255,.58);--font:-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',Roboto,sans-serif}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:#fff;font-family:var(--font);overflow:hidden}
+body{background:radial-gradient(100% 45% at 80% 0,rgba(61,220,151,.14),transparent 60%),radial-gradient(90% 40% at 0 20%,rgba(10,132,255,.14),transparent 60%),linear-gradient(#0a0c14,#05060b)}
+.app{height:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px calc(env(safe-area-inset-bottom,0px) + 92px);overflow-y:auto}
+.top{display:flex;align-items:center;justify-content:space-between}
+.bk,.chip{height:36px;border-radius:18px;border:1px solid var(--gb);background:var(--gl);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;font:600 14px var(--font);padding:0 13px;display:inline-flex;align-items:center;gap:7px;cursor:pointer}
+h1{font-size:17px;font-weight:700}
+.hero{padding:18px;border-radius:26px;border:1px solid var(--gb);background:linear-gradient(135deg,rgba(61,220,151,.16),rgba(255,255,255,.04) 65%);box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+.hero h2{font-size:26px;font-weight:800;letter-spacing:-.03em;line-height:1.15}.hero h2 span{color:var(--win)}
+.hero p{margin-top:8px;color:var(--mute);font-size:14px;line-height:1.4}
+.link{display:flex;gap:8px;margin-top:14px}
+.link div{flex:1;min-width:0;padding:12px 14px;border-radius:16px;background:rgba(0,0,0,.3);border:1px solid var(--gb);font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center}
+.btn{height:46px;padding:0 16px;border:0;border-radius:16px;font:700 14px var(--font);cursor:pointer;color:#fff;background:rgba(255,255,255,.12);transition:transform .12s}
+.btn:active{transform:scale(.96)}.btn.p{background:linear-gradient(#2f8cff,#0a66e8);box-shadow:0 8px 24px rgba(10,132,255,.35)}
+.share{width:100%;margin-top:10px;height:52px;font-size:16px;border-radius:18px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.st{padding:12px;border-radius:18px;background:var(--gl);border:1px solid var(--gb)}.st small{display:block;font-size:11px;color:var(--mute);margin-bottom:3px}.st b{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}.st.g b{color:var(--gold)}
+.sec{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:4px 4px -4px}
+.tiers{border-radius:22px;background:var(--gl);border:1px solid var(--gb);overflow:hidden}
+.tr{display:flex;align-items:center;gap:12px;padding:13px 14px;border-top:1px solid var(--gb)}.tr:first-child{border-top:0}
+.dot{width:34px;height:34px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:15px;background:rgba(255,255,255,.08);color:var(--mute)}
+.tr.ok .dot{background:rgba(61,220,151,.2);color:var(--win)}
+.tr b{font-size:15px;font-weight:700}.tr small{display:block;font-size:12px;color:var(--mute);margin-top:1px}.tr .am{margin-left:auto;font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums}
+.tr .bar{height:4px;border-radius:2px;background:rgba(255,255,255,.1);margin-top:6px;overflow:hidden}.tr .bar i{display:block;height:100%;background:linear-gradient(90deg,#2f8cff,var(--win));border-radius:2px}
+.fine{font-size:12px;color:var(--mute);line-height:1.45;padding:0 4px}
+.toast{position:fixed;left:50%;bottom:110px;transform:translate(-50%,10px);opacity:0;padding:10px 16px;border-radius:14px;background:rgba(30,34,46,.95);border:1px solid var(--gb);font-size:14px;font-weight:600;pointer-events:none;transition:.3s}.toast.on{opacity:1;transform:translate(-50%,0)}
+</style></head><body>
+<div class="app">
+ <div class="top"><button class="bk" id="back">‹ Меню</button><h1>Друзья</h1><button class="chip" id="balb"><span>⭐</span><span id="bal">0</span></button></div>
+ <div class="hero"><h2>Получай <span id="pct">60%</span><br>с депозитов друзей</h2>
+  <p>Друг вносит ⭐ — часть сразу попадает на твой баланс. Плюс бонусы за каждые новые пять, десять и больше друзей с депозитом.</p>
+  <div class="link"><div id="lk">Загрузка…</div><button class="btn" id="copy">Копировать</button></div>
+  <button class="btn p share" id="share">Пригласить друга</button></div>
+ <div class="stats"><div class="st"><small>Приглашено</small><b id="inv">0</b></div><div class="st"><small>С депозитом</small><b id="dep">0</b></div><div class="st g"><small>Заработано</small><b id="earn">0</b></div></div>
+ <div class="sec">Бонусы за друзей с депозитом</div>
+ <div class="tiers" id="tiers"></div>
+ <p class="fine">Друг засчитывается, когда пополнит баланс. Ссылка действует для новых игроков: пригласить того, кто уже пополнял баланс, нельзя.</p>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(()=>{
+const H=parent!==window?parent:null,$=id=>document.getElementById(id);
+const api=async(fn,a)=>{try{return H&&H.gApi?await H.gApi(fn,a):null}catch(e){return null}};
+const fmt=n=>Math.round(n).toLocaleString('ru-RU');
+const BASE=(H&&H.REF_BASE)||'https://t.me/TonClashRobot?startapp=';
+let link='',bal=0;
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1600)}
+function render(){$('bal').textContent=fmt(bal)}
+async function load(){
+ const r=await api('ref_stats');if(!r){$('lk').textContent='Нет связи с сервером';return}
+ link=BASE+'ref_'+r.code;$('lk').textContent=link.replace('https://','');$('pct').textContent=r.pct+'%';
+ $('inv').textContent=r.invited;$('dep').textContent=r.deposited;$('earn').textContent=fmt(r.earned);
+ $('tiers').innerHTML=r.tiers.map(t=>{const ok=r.deposited>=t.friends,pr=Math.min(100,Math.round(r.deposited/t.friends*100));
+  return '<div class="tr'+(ok?' ok':'')+'"><div class="dot">'+(ok?'✓':'👥')+'</div><div style="flex:1;min-width:0"><b>'+t.friends+' друзей</b><small>'+(ok?'Бонус получен':'Осталось '+(t.friends-r.deposited))+'</small>'+(ok?'':'<div class="bar"><i style="width:'+pr+'%"></i></div>')+'</div><div class="am">+'+fmt(t.bonus)+' ⭐</div></div>'}).join('')}
+$('copy').onclick=()=>{if(!link)return;try{navigator.clipboard.writeText(link).then(()=>toast('Ссылка скопирована'),fb)}catch(e){fb()}function fb(){const a=document.createElement('textarea');a.value=link;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('Ссылка скопирована')}catch(e){toast('Не удалось скопировать')}a.remove()}};
+$('share').onclick=()=>{if(!link)return;const u='https://t.me/share/url?url='+encodeURIComponent(link)+'&text='+encodeURIComponent('Заходи в TonClash: игры, бонусы каждый день и ⭐ на старте');try{H.Telegram.WebApp.openTelegramLink(u)}catch(e){window.open(u,'_blank')}};
+$('back').onclick=()=>{H&&H.goTab&&H.goTab('menu')};
+$('balb').onclick=()=>{H&&H.openShop&&H.openShop()};
+window.onBal=v=>{if(typeof v==='number'){bal=v;render()}};
+try{if(H&&H.gBal)bal=H.gBal()}catch(e){}
+render();load();
+})();
+</script></body></html>
