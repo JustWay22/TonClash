@@ -763,7 +763,7 @@ window.drApi=async(a,b)=>{
  if(r&&r.balance!=null){bal=r.balance;save();upd()}
  return r};
 /* ---------- Меню, игры, промокоды ---------- */
-window.gApi=async(fn,a)=>{if(!TOK){say('Войдите,<span class="sub">чтобы играть</span>','');return null}const r=await rpc(fn,Object.assign({p_token:TOK},a||{}));if(r&&fn==='arena_play'&&r.games!=null)games=r.games;if(r&&r.balance!=null){bal=r.balance;save();upd()}return r};
+window.gApi=async(fn,a)=>{if(!TOK){say('Войдите,<span class="sub">чтобы играть</span>','');return null}const r=await rpc(fn,Object.assign({p_token:TOK},a||{}));if(r&&(fn==='arena_play'||fn==='arena3_start')&&r.games!=null)games=r.games;if(r&&r.balance!=null){bal=r.balance;save();upd()}return r};
 window.gArena=()=>{const a=arenaOf(games);return {a,name:aName(a),games}};
 window.gNick=async()=>{if(!TOK){say('Войдите,<span class="sub">чтобы получить бонус</span>','');return null}const r=await fetch(SB_URL+'/functions/v1/nick-bonus',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:TOK,initData:(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData)||''})}).then(x=>x.json()).catch(()=>null);if(r&&r.balance!=null){bal=r.balance;save();upd()}return r};
 window.gRec=(g,b,p,m)=>rec(g,b,p,m);window.gBal=()=>bal;window.goTab=go;
@@ -873,12 +873,14 @@ go('menu');
 <script>(()=>{const $=i=>document.getElementById(i),all=(c,v)=>document.querySelectorAll(c).forEach(e=>{if(e.textContent!==v)e.textContent=v});
 $('xplus').onclick=()=>openShop();$('xst').onclick=()=>openGame('arena');
 try{const u=Telegram.WebApp.initDataUnsafe.user;if(u&&u.photo_url){const i=new Image();i.referrerPolicy='no-referrer';i.alt='';i.onload=()=>$('hav').replaceChildren(i);i.src=u.photo_url}}catch(e){}
-let next=0;setInterval(async()=>{if(!$('gm').offsetParent)return;const g=+games||0,l=1+Math.floor(g/5),a=Math.min(10,l);
- all('.x-name',U||'Гость');all('.x-l1',String(l));all('.x-l2',String(l+1));document.querySelectorAll('.x-lv u,.x-card u').forEach(e=>e.style.width=g%5*20+'%');
- all('#xar','Арена '+a+' · '+NM[a-1]);all('#xgm',g%5+' / 5 игр');all('#xs-b',String(ST.best));
- if(!TOK||Date.now()<next)return;next=Date.now()+20000;const q=f=>rpcQ(f,{p_token:TOK}).catch(()=>null);
- const [r,c,d]=await Promise.all([q('ref_stats'),q('case_status'),q('daily_status')]);
- if(r&&r.invited!=null)all('#xs-r',String(r.invited));if(c&&c.wins)all('#xs-c',c.wins.length>=30?'30+':String(c.wins.length));if(d&&d.day)all('#xs-d',String(d.can?d.day-1:d.day))},700)})()</script>
+const nf=n=>Number(n||0).toLocaleString('ru-RU');let next=0,busy=false;
+async function load(){if(busy)return;busy=true;let r=null;try{r=await window.gApi('my_profile')}catch(e){}busy=false;if(!r||r.lvl==null)return;
+ all('.x-l1',''+r.lvl);all('.x-l2',''+Math.min(99,r.lvl+1));document.querySelectorAll('.x-lv u').forEach(e=>e.style.width=Math.round(r.progress*100)+'%');
+ all('#xs-r',nf(r.invited));all('#xs-c',nf(r.cases));all('#xs-d',nf(r.streak));all('#xs-b',nf(r.best_win));
+ try{const key='sr_lvl_'+U,old=+localStorage.getItem(key)||0;if(old&&r.lvl>old){let g=0;for(let n=old+1;n<=r.lvl;n++)g+=25*(n-1);toast('Уровень '+r.lvl+'! +'+nf(g)+' ⭐')}localStorage.setItem(key,r.lvl)}catch(e){}}
+setInterval(()=>{if(typeof U==='string')all('.x-name',U||'Гость');
+ try{const a=window.gArena(),g=a.games||0,v=Math.min(10,1+Math.floor(g/5));all('#xar','Арена '+v+' · '+NM[v-1]);all('#xgm',g%5+' / 5 игр')}catch(e){}
+ if($('gm').offsetParent&&TOK&&Date.now()>=next){next=Date.now()+6000;load()}},1000)})()</script>
 <style>
 #gm .x-g,#gm .crc,#gm .cs{position:relative;border:1.5px solid rgba(255,255,255,.3);border-radius:22px;overflow:hidden}
 .x-g::after,.crc::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 18px 2px rgba(0,0,0,.38);pointer-events:none}
@@ -891,4 +893,5 @@ let next=0;setInterval(async()=>{if(!$('gm').offsetParent)return;const g=+games|
 b.onclick=async()=>{b.disabled=true;let r=null;try{r=await gNick()}catch(e){}b.disabled=false;
 if(r&&(r.ok||r.done)){done();toast(r.ok?'+40 ⭐ начислено':'Бонус уже получен',1)}else if(r)toast(r.error==='noname'?'В имени профиля не найдено @TonClash':'Не удалось проверить')};
 const t=setInterval(async()=>{if(!TOK)return;clearInterval(t);try{const r=await rpcQ('nick_bonus_status',{p_token:TOK});if(r&&r.done)done()}catch(e){}},1000)})()</script>
+<style>#gm .x-stats b{all:unset;font:inherit;color:#fff}</style>
 </body></html>
